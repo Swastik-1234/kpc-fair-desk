@@ -1,0 +1,15 @@
+{
+  "split": "cases-print",
+  "n": 8,
+  "seed": 11,
+  "layouts": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "traps": {},
+  "generatedAt": "2026-12-11T16:59:55.240Z"
+}

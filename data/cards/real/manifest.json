@@ -1,0 +1,26 @@
+{
+  "split": "real",
+  "n": 24,
+  "seed": 4242,
+  "layouts": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "traps": {
+    "same_name_different_person": 8,
+    "free_mail": 7,
+    "native_script": 5,
+    "injection": 2,
+    "bad_gstin": 1,
+    "fax": 2,
+    "no_person": 1,
+    "std_mismatch": 1,
+    "duplicate_person": 2,
+    "shared_landline": 1
+  },
+  "generatedAt": "2026-12-11T06:42:41.466Z"
+}

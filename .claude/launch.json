@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "agent",
+      "runtimeExecutable": "/Users/swastik/.local/node24/bin/node",
+      "runtimeArgs": ["node_modules/.bin/eve", "dev", "--no-ui"],
+      "port": 2000
+    },
+    {
+      "name": "console",
+      "runtimeExecutable": "/Users/swastik/.local/node24/bin/node",
+      "runtimeArgs": ["scripts/ui/server.ts"],
+      "port": 2100
+    }
+  ]
+}

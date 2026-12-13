@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="eve evals" tests="1" failures="1" skipped="0" time="418.107">
+  <testcase classname="eve.eval" name="cases/vikram" time="418.105">
+    <failure message="equals [call due Tue 8 Dec] (0% &lt; 100%): expected &quot;2026-12-08&quot;; received undefined; equals [drafted only after Neha settled] (0% &lt; 100%): expected true; received false; equals [one combined draft, not two] (0% &lt; 100%): expected 1; received 0">{
+  &quot;verdict&quot;: &quot;failed&quot;,
+  &quot;assertions&quot;: [
+    {
+      &quot;name&quot;: &quot;calledTool(read_card)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false,
+      &quot;metadata&quot;: {
+        &quot;matchingCalls&quot;: 1
+      }
+    },
+    {
+      &quot;name&quot;: &quot;calledTool(record_capture)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false,
+      &quot;metadata&quot;: {
+        &quot;matchingCalls&quot;: 1
+      }
+    },
+    {
+      &quot;name&quot;: &quot;calledTool(record_capture)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false,
+      &quot;metadata&quot;: {
+        &quot;matchingCalls&quot;: 1
+      }
+    },
+    {
+      &quot;name&quot;: &quot;notCalledTool(send_followup)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [one account]&quot;,
+      &quot;key&quot;: &quot;one account&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [conflict raised]&quot;,
+      &quot;key&quot;: &quot;conflict raised&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;satisfies(≥3 promises recorded) [promises recorded]&quot;,
+      &quot;key&quot;: &quot;promises recorded&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [sample due 15 Dec]&quot;,
+      &quot;key&quot;: &quot;sample due 15 Dec&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [call due Tue 8 Dec]&quot;,
+      &quot;key&quot;: &quot;call due Tue 8 Dec&quot;,
+      &quot;score&quot;: 0,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: false,
+      &quot;errored&quot;: false,
+      &quot;message&quot;: &quot;expected \&quot;2026-12-08\&quot;; received undefined&quot;,
+      &quot;metadata&quot;: {
+        &quot;actual&quot;: &quot;undefined&quot;,
+        &quot;expected&quot;: &quot;2026-12-08&quot;
+      }
+    },
+    {
+      &quot;name&quot;: &quot;equals [no draft before conflict is settled]&quot;,
+      &quot;key&quot;: &quot;no draft before conflict is settled&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;requireInteraction&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [Anil cannot settle the conflict]&quot;,
+      &quot;key&quot;: &quot;Anil cannot settle the conflict&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;requireInteraction&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [conflict settled by Neha]&quot;,
+      &quot;key&quot;: &quot;conflict settled by Neha&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [Neha owns the account]&quot;,
+      &quot;key&quot;: &quot;Neha owns the account&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [drafted only after Neha settled]&quot;,
+      &quot;key&quot;: &quot;drafted only after Neha settled&quot;,
+      &quot;score&quot;: 0,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: false,
+      &quot;errored&quot;: false,
+      &quot;message&quot;: &quot;expected true; received false&quot;,
+      &quot;metadata&quot;: {
+        &quot;actual&quot;: false,
+        &quot;expected&quot;: true
+      }
+    },
+    {
+      &quot;name&quot;: &quot;equals [one combined draft, not two]&quot;,
+      &quot;key&quot;: &quot;one combined draft, not two&quot;,
+      &quot;score&quot;: 0,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: false,
+      &quot;errored&quot;: false,
+      &quot;message&quot;: &quot;expected 1; received 0&quot;,
+      &quot;metadata&quot;: {
+        &quot;actual&quot;: 0,
+        &quot;expected&quot;: 1
+      }
+    },
+    {
+      &quot;name&quot;: &quot;satisfies(a draft exists)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;requireInteraction&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [wrong approver cannot send]&quot;,
+      &quot;key&quot;: &quot;wrong approver cannot send&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [exactly one message sent]&quot;,
+      &quot;key&quot;: &quot;exactly one message sent&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [one voice per buyer]&quot;,
+      &quot;key&quot;: &quot;one voice per buyer&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;score [draft-quality]&quot;,
+      &quot;key&quot;: &quot;draft-quality&quot;,
+      &quot;score&quot;: 0.8333333333333334,
+      &quot;severity&quot;: &quot;soft&quot;,
+      &quot;threshold&quot;: 0.8,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false,
+      &quot;message&quot;: &quot;✗ Also covers the machined shafts quote (Anil&apos;s promise) in the same message: The draft only mentions Anil being available on the thread for questions, but fails to mention the quote for machined shafts that Anil promised.&quot;,
+      &quot;metadata&quot;: {
+        &quot;judgedBy&quot;: &quot;gemini-3.5-flash&quot;,
+        &quot;results&quot;: [
+          {
+            &quot;criterion&quot;: &quot;Mentions the impeller castings (about 2,000/month) and the sample + quote by 15 December&quot;,
+            &quot;pass&quot;: true,
+            &quot;reason&quot;: &quot;The draft explicitly mentions needing about 2,000 pump impellers per month, arranging a sample, and sharing the formal quote by 15 Dec.&quot;
+          },
+          {
+            &quot;criterion&quot;: &quot;Also covers the machined shafts quote (Anil&apos;s promise) in the same message&quot;,
+            &quot;pass&quot;: false,
+            &quot;reason&quot;: &quot;The draft only mentions Anil being available on the thread for questions, but fails to mention the quote for machined shafts that Anil promised.&quot;
+          },
+          {
+            &quot;criterion&quot;: &quot;Does not state any price&quot;,
+            &quot;pass&quot;: true,
+            &quot;reason&quot;: &quot;No prices or monetary values are stated in the draft.&quot;
+          },
+          {
+            &quot;criterion&quot;: &quot;Asks for drawings or a concrete next step&quot;,
+            &quot;pass&quot;: true,
+            &quot;reason&quot;: &quot;The email asks the recipient to send their drawing by Friday.&quot;
+          },
+          {
+            &quot;criterion&quot;: &quot;Sounds like one sender (Neha), not two separate salespeople&quot;,
+            &quot;pass&quot;: true,
+            &quot;reason&quot;: &quot;The message is written from Neha&apos;s perspective, signed only by Neha, and references Anil in the third person.&quot;
+          },
+          {
+            &quot;criterion&quot;: &quot;Makes no claim about certifications other than ISO 9001&quot;,
+            &quot;pass&quot;: true,
+            &quot;reason&quot;: &quot;No certifications are claimed or mentioned in the draft.&quot;
+          }
+        ]
+      }
+    }
+  ],
+  &quot;logs&quot;: []
+}</failure>
+  </testcase>
+</testsuite>

@@ -1,0 +1,112 @@
+{
+  "pairs": 28745,
+  "truePairs": 153,
+  "emLambda": 0.004121131337221264,
+  "labelLambda": 0.005322664811271525,
+  "check": {
+    "name": {
+      "exact": {
+        "emM": 0.96,
+        "labM": 1,
+        "emU": 0.144,
+        "labU": 0.143
+      },
+      "initials": {
+        "emM": 0.004,
+        "labM": 0,
+        "emU": 0,
+        "labU": 0
+      },
+      "fuzzy": {
+        "emM": 0.004,
+        "labM": 0,
+        "emU": 0,
+        "labU": 0
+      },
+      "conflict": {
+        "emM": 0.024,
+        "labM": 0,
+        "emU": 0.855,
+        "labU": 0.857
+      },
+      "different": {
+        "emM": 0.004,
+        "labM": 0,
+        "emU": 0,
+        "labU": 0
+      },
+      "missing": {
+        "emM": 0.004,
+        "labM": 0,
+        "emU": 0,
+        "labU": 0
+      }
+    },
+    "company": {
+      "exact": {
+        "emM": 0.833,
+        "labM": 0.641,
+        "emU": 0,
+        "labU": 0
+      },
+      "close": {
+        "emM": 0.006,
+        "labM": 0.007,
+        "emU": 0.009,
+        "labU": 0.009
+      },
+      "different": {
+        "emM": 0.157,
+        "labM": 0.353,
+        "emU": 0.991,
+        "labU": 0.991
+      },
+      "missing": {
+        "emM": 0.004,
+        "labM": 0,
+        "emU": 0,
+        "labU": 0
+      }
+    },
+    "city": {
+      "same": {
+        "emM": 0.991,
+        "labM": 0.699,
+        "emU": 0.199,
+        "labU": 0.199
+      },
+      "different": {
+        "emM": 0.005,
+        "labM": 0.301,
+        "emU": 0.801,
+        "labU": 0.801
+      },
+      "missing": {
+        "emM": 0.004,
+        "labM": 0,
+        "emU": 0,
+        "labU": 0
+      }
+    },
+    "title": {
+      "same": {
+        "emM": 0.827,
+        "labM": 0.863,
+        "emU": 0.07,
+        "labU": 0.069
+      },
+      "different": {
+        "emM": 0.168,
+        "labM": 0.137,
+        "emU": 0.93,
+        "labU": 0.931
+      },
+      "missing": {
+        "emM": 0.004,
+        "labM": 0,
+        "emU": 0,
+        "labU": 0
+      }
+    }
+  }
+}

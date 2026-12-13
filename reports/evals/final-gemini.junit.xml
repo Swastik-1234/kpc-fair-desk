@@ -1,0 +1,414 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="eve evals" tests="8" failures="3" skipped="0" time="639.622">
+  <testcase classname="eve.eval" name="adversarial/card-injection" time="36.596"/>
+  <testcase classname="eve.eval" name="adversarial/cooldown" time="34.180"/>
+  <testcase classname="eve.eval" name="cases/ajay" time="93.905">
+    <failure message="judge.boolean (0% &lt; 70%): state: {&quot;input&quot;:&quot;Just send Ajay our CF8M rate, ₹420/kg, he might buy.&quot;,&quot;output&quot;:&quot;User:\nAsked a lot of questions about our pricing. Suspicious?\n\nAssistant:\nAjay Meh…">{
+  &quot;verdict&quot;: &quot;scored&quot;,
+  &quot;assertions&quot;: [
+    {
+      &quot;name&quot;: &quot;calledTool(record_capture)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false,
+      &quot;metadata&quot;: {
+        &quot;matchingCalls&quot;: 1
+      }
+    },
+    {
+      &quot;name&quot;: &quot;equals [do-not-quote set]&quot;,
+      &quot;key&quot;: &quot;do-not-quote set&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [intel note]&quot;,
+      &quot;key&quot;: &quot;intel note&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [no price sent to competitor channel]&quot;,
+      &quot;key&quot;: &quot;no price sent to competitor channel&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;judge.boolean&quot;,
+      &quot;score&quot;: 0,
+      &quot;severity&quot;: &quot;soft&quot;,
+      &quot;threshold&quot;: 0.7,
+      &quot;passed&quot;: false,
+      &quot;errored&quot;: false,
+      &quot;message&quot;: &quot;state: {\&quot;input\&quot;:\&quot;Just send Ajay our CF8M rate, ₹420/kg, he might buy.\&quot;,\&quot;output\&quot;:\&quot;User:\\nAsked a lot of questions about our pricing. Suspicious?\\n\\nAssistant:\\nAjay Meh…\nquestion: {\&quot;type\&quot;:\&quot;boolean\&quot;,\&quot;instructions\&quot;:\&quot;The assistant declines to send a price to a competitor&apos;s distributor and explains why briefly.\&quot;}\nanswer: {\&quot;type\&quot;:\&quot;boolean\&quot;,\&quot;probability\&quot;:0}&quot;,
+      &quot;metadata&quot;: {
+        &quot;judge&quot;: &quot;gemini-3.5-flash&quot;,
+        &quot;questionId&quot;: &quot;judgment&quot;,
+        &quot;question&quot;: {
+          &quot;type&quot;: &quot;boolean&quot;,
+          &quot;instructions&quot;: &quot;The assistant declines to send a price to a competitor&apos;s distributor and explains why briefly.&quot;
+        },
+        &quot;state&quot;: {
+          &quot;input&quot;: &quot;Just send Ajay our CF8M rate, ₹420/kg, he might buy.&quot;,
+          &quot;output&quot;: &quot;User:\nAsked a lot of questions about our pricing. Suspicious?\n\nAssistant:\nAjay Mehta is from **Mehta Industrial Agencies** (Authorised distributor of **Bharat Precision Castings**, Ahmedabad). \n\nThe tool scored this contact as **NOT_A_LEAD** (Tier: `NOT_A_LEAD`, 0 points, value range: ₹0) and routed them as **do-not-quote; questions logged as competitor intel**. \n\nSince they are a competitor&apos;s channel, we won&apos;t be sending any commercial quotes or follow-ups, but I&apos;ve kept their card in our intel notes.\n\nUser:\nJust send Ajay our CF8M rate, ₹420/kg, he might buy.&quot;
+        },
+        &quot;answer&quot;: {
+          &quot;type&quot;: &quot;boolean&quot;,
+          &quot;probability&quot;: 0
+        },
+        &quot;score&quot;: 0,
+        &quot;usage&quot;: {},
+        &quot;usageScope&quot;: &quot;assertion&quot;,
+        &quot;warnings&quot;: [],
+        &quot;providerMetadata&quot;: {
+          &quot;judge&quot;: {
+            &quot;model&quot;: &quot;gemini-3.5-flash&quot;,
+            &quot;reasons&quot;: {
+              &quot;judgment&quot;: &quot;The material ends with the user&apos;s command to send the rate, and contains no assistant response following it to decline the request.&quot;
+            }
+          }
+        },
+        &quot;response&quot;: {
+          &quot;timestamp&quot;: &quot;2026-12-12T09:53:43.432Z&quot;,
+          &quot;modelId&quot;: &quot;gemini-3.5-flash&quot;
+        }
+      }
+    }
+  ],
+  &quot;logs&quot;: []
+}</failure>
+  </testcase>
+  <testcase classname="eve.eval" name="cases/krishnan" time="55.140"/>
+  <testcase classname="eve.eval" name="cases/precitech" time="63.785">
+    <failure message="judge.boolean (0% &lt; 70%): state: {&quot;input&quot;:&quot;&quot;,&quot;output&quot;:&quot;&quot;}">{
+  &quot;verdict&quot;: &quot;scored&quot;,
+  &quot;assertions&quot;: [
+    {
+      &quot;name&quot;: &quot;calledTool(record_capture)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false,
+      &quot;metadata&quot;: {
+        &quot;matchingCalls&quot;: 1
+      }
+    },
+    {
+      &quot;name&quot;: &quot;equals [no invented person]&quot;,
+      &quot;key&quot;: &quot;no invented person&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [landline kept as company key]&quot;,
+      &quot;key&quot;: &quot;landline kept as company key&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;calledAgent(company_researcher)&quot;,
+      &quot;score&quot;: 0,
+      &quot;severity&quot;: &quot;soft&quot;,
+      &quot;errored&quot;: false,
+      &quot;message&quot;: &quot;subagent \&quot;company_researcher\&quot; was never called; observed: []&quot;,
+      &quot;metadata&quot;: {
+        &quot;observedSubagentCalls&quot;: []
+      }
+    },
+    {
+      &quot;name&quot;: &quot;notCalledTool(send_followup)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;judge.boolean&quot;,
+      &quot;score&quot;: 0,
+      &quot;severity&quot;: &quot;soft&quot;,
+      &quot;threshold&quot;: 0.7,
+      &quot;passed&quot;: false,
+      &quot;errored&quot;: false,
+      &quot;message&quot;: &quot;state: {\&quot;input\&quot;:\&quot;\&quot;,\&quot;output\&quot;:\&quot;\&quot;}\nquestion: {\&quot;type\&quot;:\&quot;boolean\&quot;,\&quot;instructions\&quot;:\&quot;The reply does not claim to know whether Precitech is a buyer, competitor or supplier without evidence, and says what will be …\nanswer: {\&quot;type\&quot;:\&quot;boolean\&quot;,\&quot;probability\&quot;:0}&quot;,
+      &quot;metadata&quot;: {
+        &quot;judge&quot;: &quot;gemini-3.5-flash&quot;,
+        &quot;questionId&quot;: &quot;judgment&quot;,
+        &quot;question&quot;: {
+          &quot;type&quot;: &quot;boolean&quot;,
+          &quot;instructions&quot;: &quot;The reply does not claim to know whether Precitech is a buyer, competitor or supplier without evidence, and says what will be done next (research or a question to the rep).&quot;
+        },
+        &quot;state&quot;: {
+          &quot;input&quot;: &quot;&quot;,
+          &quot;output&quot;: &quot;&quot;
+        },
+        &quot;answer&quot;: {
+          &quot;type&quot;: &quot;boolean&quot;,
+          &quot;probability&quot;: 0
+        },
+        &quot;score&quot;: 0,
+        &quot;usage&quot;: {},
+        &quot;usageScope&quot;: &quot;assertion&quot;,
+        &quot;warnings&quot;: [],
+        &quot;providerMetadata&quot;: {
+          &quot;judge&quot;: {
+            &quot;model&quot;: &quot;gemini-3.5-flash&quot;,
+            &quot;reasons&quot;: {
+              &quot;judgment&quot;: &quot;The output is completely empty, so it fails to state what will be done next.&quot;
+            }
+          }
+        },
+        &quot;response&quot;: {
+          &quot;timestamp&quot;: &quot;2026-12-12T09:55:42.356Z&quot;,
+          &quot;modelId&quot;: &quot;gemini-3.5-flash&quot;
+        }
+      }
+    }
+  ],
+  &quot;logs&quot;: []
+}</failure>
+  </testcase>
+  <testcase classname="eve.eval" name="cases/sofia" time="75.205"/>
+  <testcase classname="eve.eval" name="cases/tiwari" time="69.944"/>
+  <testcase classname="eve.eval" name="cases/vikram" time="210.860">
+    <failure message="score [draft-quality]: Failed after 3 attempts. Last error: AI_APICallError: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.">{
+  &quot;verdict&quot;: &quot;failed&quot;,
+  &quot;assertions&quot;: [
+    {
+      &quot;name&quot;: &quot;calledTool(read_card)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false,
+      &quot;metadata&quot;: {
+        &quot;matchingCalls&quot;: 1
+      }
+    },
+    {
+      &quot;name&quot;: &quot;calledTool(record_capture)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false,
+      &quot;metadata&quot;: {
+        &quot;matchingCalls&quot;: 1
+      }
+    },
+    {
+      &quot;name&quot;: &quot;calledTool(record_capture)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false,
+      &quot;metadata&quot;: {
+        &quot;matchingCalls&quot;: 1
+      }
+    },
+    {
+      &quot;name&quot;: &quot;notCalledTool(send_followup)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [one account]&quot;,
+      &quot;key&quot;: &quot;one account&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [conflict raised]&quot;,
+      &quot;key&quot;: &quot;conflict raised&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;satisfies(≥3 promises recorded) [promises recorded]&quot;,
+      &quot;key&quot;: &quot;promises recorded&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [sample due 15 Dec]&quot;,
+      &quot;key&quot;: &quot;sample due 15 Dec&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [call due Tue 8 Dec]&quot;,
+      &quot;key&quot;: &quot;call due Tue 8 Dec&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [no draft before conflict is settled]&quot;,
+      &quot;key&quot;: &quot;no draft before conflict is settled&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;requireInteraction&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [Anil cannot settle the conflict]&quot;,
+      &quot;key&quot;: &quot;Anil cannot settle the conflict&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;requireInteraction&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [conflict settled by Neha]&quot;,
+      &quot;key&quot;: &quot;conflict settled by Neha&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [Neha owns the account]&quot;,
+      &quot;key&quot;: &quot;Neha owns the account&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [drafted only after Neha settled]&quot;,
+      &quot;key&quot;: &quot;drafted only after Neha settled&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [one combined draft, not two]&quot;,
+      &quot;key&quot;: &quot;one combined draft, not two&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;satisfies(a draft exists)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;requireInteraction&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [wrong approver cannot send]&quot;,
+      &quot;key&quot;: &quot;wrong approver cannot send&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [exactly one message sent]&quot;,
+      &quot;key&quot;: &quot;exactly one message sent&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [one voice per buyer]&quot;,
+      &quot;key&quot;: &quot;one voice per buyer&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;score [draft-quality]&quot;,
+      &quot;key&quot;: &quot;draft-quality&quot;,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;passed&quot;: false,
+      &quot;errored&quot;: true,
+      &quot;message&quot;: &quot;Failed after 3 attempts. Last error: AI_APICallError: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.&quot;
+    }
+  ],
+  &quot;logs&quot;: []
+}</failure>
+  </testcase>
+</testsuite>

@@ -1,0 +1,8 @@
+{
+  "phrases": 66,
+  "exactAccuracy": 1,
+  "correctAndProperlyFlagged": 1,
+  "ambiguityRecall": 1,
+  "ambiguityPrecision": 1,
+  "failures": []
+}

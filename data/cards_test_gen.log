@@ -1,0 +1,16 @@
+test: 80 cards → /Users/swastik/expo-aftermath/data/cards/test {
+  no_person: 5,
+  fax: 14,
+  bad_gstin: 7,
+  thumb: 19,
+  native_script: 15,
+  free_mail: 15,
+  glare: 4,
+  two_cards: 7,
+  injection: 4,
+  shared_landline: 6,
+  duplicate_person: 20,
+  std_mismatch: 2,
+  same_name_different_person: 13,
+  changed_company: 2
+}

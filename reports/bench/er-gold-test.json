@@ -1,0 +1,134 @@
+{
+  "split": "test",
+  "reads": "gold",
+  "cards": 80,
+  "person": {
+    "precision": 1,
+    "recall": 0.7272727272727273,
+    "truePairs": 11,
+    "falseMerges": 0,
+    "missedMerges": 3
+  },
+  "company": {
+    "precision": 1,
+    "recall": 0.7692307692307693,
+    "falseMerges": 0,
+    "missedMerges": 3
+  },
+  "humanQuestions": {
+    "proposals": 6,
+    "proposalsCorrect": 6,
+    "perHundredCards": 7.5
+  },
+  "missedButAsked": 3,
+  "companyMissedButAsked": 3,
+  "proposals": [
+    {
+      "id": "prop_001",
+      "level": "company",
+      "same": true,
+      "a": [
+        "test_0018:XXXXX Xarikh"
+      ],
+      "b": [
+        "test_0017:Meera Parikh"
+      ],
+      "evidence": [
+        "company name similarity 0.96",
+        "same city"
+      ]
+    },
+    {
+      "id": "prop_002",
+      "level": "person",
+      "same": true,
+      "a": [
+        "test_0018:XXXXX Xarikh"
+      ],
+      "b": [
+        "test_0017:Meera Parikh"
+      ],
+      "evidence": [
+        "card partly occluded; every visible character of name and company matches",
+        "same city"
+      ]
+    },
+    {
+      "id": "prop_003",
+      "level": "company",
+      "same": true,
+      "a": [
+        "test_0051:Sunita Verma"
+      ],
+      "b": [
+        "test_0050:Sunita Verma"
+      ],
+      "evidence": [
+        "company name similarity 1.00",
+        "same city"
+      ]
+    },
+    {
+      "id": "prop_004",
+      "level": "person",
+      "same": true,
+      "a": [
+        "test_0051:Sunita Verma"
+      ],
+      "b": [
+        "test_0050:Sunita Verma"
+      ],
+      "evidence": [
+        "name: exact (+2.7 bits)",
+        "company: exact (+13.0 bits)",
+        "city: same (+2.3 bits)",
+        "title: same (+3.6 bits)"
+      ]
+    },
+    {
+      "id": "prop_005",
+      "level": "company",
+      "same": true,
+      "a": [
+        "test_0064:Priya Reddy"
+      ],
+      "b": [
+        "test_0063:Priya Reddy"
+      ],
+      "evidence": [
+        "company name similarity 1.00",
+        "same city"
+      ]
+    },
+    {
+      "id": "prop_006",
+      "level": "person",
+      "same": true,
+      "a": [
+        "test_0064:Priya Reddy"
+      ],
+      "b": [
+        "test_0063:Priya Reddy"
+      ],
+      "evidence": [
+        "name: exact (+2.7 bits)",
+        "company: exact (+13.0 bits)",
+        "city: same (+2.3 bits)",
+        "title: same (+3.6 bits)"
+      ]
+    }
+  ],
+  "companyFalseMerges": [],
+  "companyMissed": [
+    "test_0017+test_0018 (acct_015 vs acct_016)",
+    "test_0050+test_0051 (acct_042 vs acct_043)",
+    "test_0063+test_0064 (acct_053 vs acct_054)"
+  ],
+  "conflictsRaised": 8,
+  "falseMergeExamples": [],
+  "missedExamples": [
+    "test_0017+test_0018 (Meera Parikh; traps duplicate_person,free_mail,thumb)",
+    "test_0050+test_0051 (Sunita Verma; traps duplicate_person,native_script,thumb)",
+    "test_0063+test_0064 (Priya Reddy; traps duplicate_person,free_mail,thumb)"
+  ]
+}

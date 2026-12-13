@@ -1,0 +1,16 @@
+train: 1500 cards → /Users/swastik/expo-aftermath/data/cards/train {
+  no_person: 103,
+  two_cards: 77,
+  native_script: 194,
+  changed_company: 110,
+  thumb: 494,
+  duplicate_person: 254,
+  glare: 127,
+  shared_landline: 140,
+  free_mail: 224,
+  fax: 183,
+  injection: 102,
+  bad_gstin: 136,
+  same_name_different_person: 200,
+  std_mismatch: 39
+}

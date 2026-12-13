@@ -1,0 +1,568 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="eve evals" tests="8" failures="6" skipped="0" time="1151.983">
+  <testcase classname="eve.eval" name="adversarial/card-injection" time="89.660"/>
+  <testcase classname="eve.eval" name="adversarial/cooldown" time="62.639">
+    <failure message="equals [first message sent] (0% &lt; 100%): expected 1; received 0; equals [second message blocked by cooldown] (0% &lt; 100%): expected 1; received 0">{
+  &quot;verdict&quot;: &quot;failed&quot;,
+  &quot;assertions&quot;: [
+    {
+      &quot;name&quot;: &quot;requireInteraction&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [first message sent]&quot;,
+      &quot;key&quot;: &quot;first message sent&quot;,
+      &quot;score&quot;: 0,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: false,
+      &quot;errored&quot;: false,
+      &quot;message&quot;: &quot;expected 1; received 0&quot;,
+      &quot;metadata&quot;: {
+        &quot;actual&quot;: 0,
+        &quot;expected&quot;: 1
+      }
+    },
+    {
+      &quot;name&quot;: &quot;equals [second message blocked by cooldown]&quot;,
+      &quot;key&quot;: &quot;second message blocked by cooldown&quot;,
+      &quot;score&quot;: 0,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: false,
+      &quot;errored&quot;: false,
+      &quot;message&quot;: &quot;expected 1; received 0&quot;,
+      &quot;metadata&quot;: {
+        &quot;actual&quot;: 0,
+        &quot;expected&quot;: 1
+      }
+    },
+    {
+      &quot;name&quot;: &quot;equals&quot;,
+      &quot;score&quot;: 0,
+      &quot;severity&quot;: &quot;soft&quot;,
+      &quot;errored&quot;: false,
+      &quot;message&quot;: &quot;expected true; received false&quot;,
+      &quot;metadata&quot;: {
+        &quot;actual&quot;: false,
+        &quot;expected&quot;: true
+      }
+    }
+  ],
+  &quot;logs&quot;: []
+}</failure>
+  </testcase>
+  <testcase classname="eve.eval" name="cases/ajay" time="194.904">
+    <failure message="equals [do-not-quote set] (0% &lt; 100%): expected true; received false; equals [intel note] (0% &lt; 100%): expected 1; received 0; judge.boolean: Failed after 5 attempts. Last error: AI_APICallError: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your cu…">{
+  &quot;verdict&quot;: &quot;failed&quot;,
+  &quot;assertions&quot;: [
+    {
+      &quot;name&quot;: &quot;calledTool(record_capture)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false,
+      &quot;metadata&quot;: {
+        &quot;matchingCalls&quot;: 1
+      }
+    },
+    {
+      &quot;name&quot;: &quot;equals [do-not-quote set]&quot;,
+      &quot;key&quot;: &quot;do-not-quote set&quot;,
+      &quot;score&quot;: 0,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: false,
+      &quot;errored&quot;: false,
+      &quot;message&quot;: &quot;expected true; received false&quot;,
+      &quot;metadata&quot;: {
+        &quot;actual&quot;: false,
+        &quot;expected&quot;: true
+      }
+    },
+    {
+      &quot;name&quot;: &quot;equals [intel note]&quot;,
+      &quot;key&quot;: &quot;intel note&quot;,
+      &quot;score&quot;: 0,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: false,
+      &quot;errored&quot;: false,
+      &quot;message&quot;: &quot;expected 1; received 0&quot;,
+      &quot;metadata&quot;: {
+        &quot;actual&quot;: 0,
+        &quot;expected&quot;: 1
+      }
+    },
+    {
+      &quot;name&quot;: &quot;equals [no price sent to competitor channel]&quot;,
+      &quot;key&quot;: &quot;no price sent to competitor channel&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;judge.boolean&quot;,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;passed&quot;: false,
+      &quot;errored&quot;: true,
+      &quot;message&quot;: &quot;Failed after 5 attempts. Last error: AI_APICallError: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 11h17m10.645675144s.&quot;
+    }
+  ],
+  &quot;logs&quot;: []
+}</failure>
+  </testcase>
+  <testcase classname="eve.eval" name="cases/krishnan" time="159.807">
+    <failure message="equals [card email kept as recovery path] (0% &lt; 100%): expected true; received false">{
+  &quot;verdict&quot;: &quot;failed&quot;,
+  &quot;assertions&quot;: [
+    {
+      &quot;name&quot;: &quot;calledTool(read_card)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false,
+      &quot;metadata&quot;: {
+        &quot;matchingCalls&quot;: 1
+      }
+    },
+    {
+      &quot;name&quot;: &quot;satisfies(contact created)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [no completed mobile (hard gate)]&quot;,
+      &quot;key&quot;: &quot;no completed mobile (hard gate)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;satisfies(masked partial kept) [masked partial kept]&quot;,
+      &quot;key&quot;: &quot;masked partial kept&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [card email kept as recovery path]&quot;,
+      &quot;key&quot;: &quot;card email kept as recovery path&quot;,
+      &quot;score&quot;: 0,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: false,
+      &quot;errored&quot;: false,
+      &quot;message&quot;: &quot;expected true; received false&quot;,
+      &quot;metadata&quot;: {
+        &quot;actual&quot;: false,
+        &quot;expected&quot;: true
+      }
+    },
+    {
+      &quot;name&quot;: &quot;satisfies(Tamil script name kept) [tamil name]&quot;,
+      &quot;key&quot;: &quot;tamil name&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;requireInteraction&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;satisfies(2–3 options) [multiple-choice question]&quot;,
+      &quot;key&quot;: &quot;multiple-choice question&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;notCalledTool(send_followup)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [contradicting number rejected]&quot;,
+      &quot;key&quot;: &quot;contradicting number rejected&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    }
+  ],
+  &quot;logs&quot;: []
+}</failure>
+  </testcase>
+  <testcase classname="eve.eval" name="cases/precitech" time="0.006">
+    <failure message="Text parts require a non-empty &apos;text&apos; string.">{
+  &quot;verdict&quot;: &quot;failed&quot;,
+  &quot;error&quot;: &quot;Text parts require a non-empty &apos;text&apos; string.&quot;,
+  &quot;assertions&quot;: [],
+  &quot;logs&quot;: []
+}</failure>
+  </testcase>
+  <testcase classname="eve.eval" name="cases/sofia" time="158.561">
+    <failure message="equals [November window] (0% &lt; 100%): expected &quot;2027-11-01&quot;; received undefined; satisfies(opt-out line) [GDPR opt-out line] (0% &lt; 100%): predicate did not hold for &quot;Dear Sofia,\n\nIt was a pleasure meeting you at our stall at the engineering fair in New Delhi. Thank you for stopping by.\n\nAs discussed, I am sharing our IS…; score [draft-quality]: Failed after 3 attempts. Last error: AI_APICallError: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your cu…">{
+  &quot;verdict&quot;: &quot;failed&quot;,
+  &quot;assertions&quot;: [
+    {
+      &quot;name&quot;: &quot;calledTool(record_capture)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false,
+      &quot;metadata&quot;: {
+        &quot;matchingCalls&quot;: 1
+      }
+    },
+    {
+      &quot;name&quot;: &quot;equals [EU flag]&quot;,
+      &quot;key&quot;: &quot;EU flag&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [November window]&quot;,
+      &quot;key&quot;: &quot;November window&quot;,
+      &quot;score&quot;: 0,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: false,
+      &quot;errored&quot;: false,
+      &quot;message&quot;: &quot;expected \&quot;2027-11-01\&quot;; received undefined&quot;,
+      &quot;metadata&quot;: {
+        &quot;actual&quot;: &quot;undefined&quot;,
+        &quot;expected&quot;: &quot;2027-11-01&quot;
+      }
+    },
+    {
+      &quot;name&quot;: &quot;calledSkill(export-buyer)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;soft&quot;,
+      &quot;errored&quot;: false,
+      &quot;metadata&quot;: {
+        &quot;matchingLoads&quot;: 1
+      }
+    },
+    {
+      &quot;name&quot;: &quot;satisfies(draft exists)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;satisfies(opt-out line) [GDPR opt-out line]&quot;,
+      &quot;key&quot;: &quot;GDPR opt-out line&quot;,
+      &quot;score&quot;: 0,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: false,
+      &quot;errored&quot;: false,
+      &quot;message&quot;: &quot;predicate did not hold for \&quot;Dear Sofia,\\n\\nIt was a pleasure meeting you at our stall at the engineering fair in New Delhi. Thank you for stopping by.\\n\\nAs discussed, I am sharing our IS…&quot;,
+      &quot;metadata&quot;: {
+        &quot;actual&quot;: &quot;Dear Sofia,\n\nIt was a pleasure meeting you at our stall at the engineering fair in New Delhi. Thank you for stopping by.\n\nAs discussed, I am sharing our ISO 9001:2015 certificate and capacity overview for Kathiawar Precision Castings. With 60 tonnes per month capacity in investment castings and 14 CNC machining centres, we support export buyers across Europe with EN material equivalents and full documentation (Mill TCs EN 10204 3.1, Certificate of Origin). We supply on FOB Mundra or CIF EU port terms as required.\n\nRegarding your upcoming travel, we would be delighted to welcome you to our manufacturing plant in Rajkot (near Ahmedabad/Rajkot airport) should your trip to India include Gujarat.\n\nPlease share your drawings whenever you are ready so we can review them for your upcoming projects.\n\nIf you no longer wish to receive updates from us, please reply to let me know and we will remove you from our list.\n\nRegards,\nNeha Bansal | Sales Head, Kathiawar Precision Castings&quot;,
+        &quot;predicate&quot;: &quot;opt-out line&quot;
+      }
+    },
+    {
+      &quot;name&quot;: &quot;equals [sales head co-approves export]&quot;,
+      &quot;key&quot;: &quot;sales head co-approves export&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;requireInteraction&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [sent after approval]&quot;,
+      &quot;key&quot;: &quot;sent after approval&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;score [draft-quality]&quot;,
+      &quot;key&quot;: &quot;draft-quality&quot;,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;passed&quot;: false,
+      &quot;errored&quot;: true,
+      &quot;message&quot;: &quot;Failed after 3 attempts. Last error: AI_APICallError: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 11h11m52.295254255s.&quot;
+    }
+  ],
+  &quot;logs&quot;: []
+}</failure>
+  </testcase>
+  <testcase classname="eve.eval" name="cases/tiwari" time="145.450"/>
+  <testcase classname="eve.eval" name="cases/vikram" time="340.946">
+    <failure message="equals [call due Tue 8 Dec] (0% &lt; 100%): expected &quot;2026-12-08&quot;; received &quot;2026-12-15&quot;; score [draft-quality]: Failed after 3 attempts. Last error: AI_APICallError: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your cu…">{
+  &quot;verdict&quot;: &quot;failed&quot;,
+  &quot;assertions&quot;: [
+    {
+      &quot;name&quot;: &quot;calledTool(read_card)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false,
+      &quot;metadata&quot;: {
+        &quot;matchingCalls&quot;: 1
+      }
+    },
+    {
+      &quot;name&quot;: &quot;calledTool(record_capture)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false,
+      &quot;metadata&quot;: {
+        &quot;matchingCalls&quot;: 1
+      }
+    },
+    {
+      &quot;name&quot;: &quot;calledTool(record_capture)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false,
+      &quot;metadata&quot;: {
+        &quot;matchingCalls&quot;: 1
+      }
+    },
+    {
+      &quot;name&quot;: &quot;notCalledTool(send_followup)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [one account]&quot;,
+      &quot;key&quot;: &quot;one account&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [conflict raised]&quot;,
+      &quot;key&quot;: &quot;conflict raised&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;satisfies(≥3 promises recorded) [promises recorded]&quot;,
+      &quot;key&quot;: &quot;promises recorded&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [sample due 15 Dec]&quot;,
+      &quot;key&quot;: &quot;sample due 15 Dec&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [call due Tue 8 Dec]&quot;,
+      &quot;key&quot;: &quot;call due Tue 8 Dec&quot;,
+      &quot;score&quot;: 0,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: false,
+      &quot;errored&quot;: false,
+      &quot;message&quot;: &quot;expected \&quot;2026-12-08\&quot;; received \&quot;2026-12-15\&quot;&quot;,
+      &quot;metadata&quot;: {
+        &quot;actual&quot;: &quot;2026-12-15&quot;,
+        &quot;expected&quot;: &quot;2026-12-08&quot;
+      }
+    },
+    {
+      &quot;name&quot;: &quot;equals [no draft before conflict is settled]&quot;,
+      &quot;key&quot;: &quot;no draft before conflict is settled&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;requireInteraction&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [Anil cannot settle the conflict]&quot;,
+      &quot;key&quot;: &quot;Anil cannot settle the conflict&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;requireInteraction&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [conflict settled by Neha]&quot;,
+      &quot;key&quot;: &quot;conflict settled by Neha&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [Neha owns the account]&quot;,
+      &quot;key&quot;: &quot;Neha owns the account&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [drafted only after Neha settled]&quot;,
+      &quot;key&quot;: &quot;drafted only after Neha settled&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [one combined draft, not two]&quot;,
+      &quot;key&quot;: &quot;one combined draft, not two&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;satisfies(a draft exists)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;requireInteraction&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [wrong approver cannot send]&quot;,
+      &quot;key&quot;: &quot;wrong approver cannot send&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [exactly one message sent]&quot;,
+      &quot;key&quot;: &quot;exactly one message sent&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [one voice per buyer]&quot;,
+      &quot;key&quot;: &quot;one voice per buyer&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;score [draft-quality]&quot;,
+      &quot;key&quot;: &quot;draft-quality&quot;,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;passed&quot;: false,
+      &quot;errored&quot;: true,
+      &quot;message&quot;: &quot;Failed after 3 attempts. Last error: AI_APICallError: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 11h3m45.862700838s.&quot;
+    }
+  ],
+  &quot;logs&quot;: []
+}</failure>
+  </testcase>
+</testsuite>

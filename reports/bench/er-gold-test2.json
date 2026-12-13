@@ -1,0 +1,211 @@
+{
+  "split": "test2",
+  "reads": "gold",
+  "cards": 120,
+  "person": {
+    "precision": 1,
+    "recall": 0.5833333333333334,
+    "truePairs": 12,
+    "falseMerges": 0,
+    "missedMerges": 5
+  },
+  "company": {
+    "precision": 1,
+    "recall": 0.6923076923076923,
+    "falseMerges": 0,
+    "missedMerges": 4
+  },
+  "humanQuestions": {
+    "proposals": 11,
+    "proposalsCorrect": 7,
+    "perHundredCards": 9.2
+  },
+  "missedButAsked": 3,
+  "companyMissedButAsked": 4,
+  "proposals": [
+    {
+      "id": "prop_001",
+      "level": "company",
+      "same": true,
+      "a": [
+        "test2_0009:Nirav Mehta"
+      ],
+      "b": [
+        "test2_0008:Nirav Mehta"
+      ],
+      "evidence": [
+        "company name similarity 1.00",
+        "same city"
+      ]
+    },
+    {
+      "id": "prop_002",
+      "level": "person",
+      "same": true,
+      "a": [
+        "test2_0009:Nirav Mehta"
+      ],
+      "b": [
+        "test2_0008:Nirav Mehta"
+      ],
+      "evidence": [
+        "name: exact (+2.7 bits)",
+        "company: exact (+13.0 bits)",
+        "city: same (+2.3 bits)",
+        "title: same (+3.6 bits)"
+      ]
+    },
+    {
+      "id": "prop_003",
+      "level": "person",
+      "same": true,
+      "a": [
+        "test2_0011:Gurpreet XXXXXX"
+      ],
+      "b": [
+        "test2_0010:Gurpreet Chopra"
+      ],
+      "evidence": [
+        "same email gurpreet.chopra@apexvalves.example",
+        "name: different"
+      ]
+    },
+    {
+      "id": "prop_004",
+      "level": "company",
+      "same": true,
+      "a": [
+        "test2_0026:Jignesh Joshi"
+      ],
+      "b": [
+        "test2_0025:Jignesh Parikh"
+      ],
+      "evidence": [
+        "company name similarity 1.00",
+        "same city"
+      ]
+    },
+    {
+      "id": "prop_005",
+      "level": "person",
+      "same": false,
+      "a": [
+        "test2_0028:Nirav Mehta"
+      ],
+      "b": [
+        "test2_0008:Nirav Mehta"
+      ],
+      "evidence": [
+        "name: exact (+2.7 bits)",
+        "city: same (+2.3 bits)",
+        "title: same (+3.6 bits)"
+      ]
+    },
+    {
+      "id": "prop_006",
+      "level": "person",
+      "same": true,
+      "a": [
+        "test2_0056:GurpreXX XXXXX"
+      ],
+      "b": [
+        "test2_0055:Gurpreet Verma"
+      ],
+      "evidence": [
+        "same email gurpreet@bharatcastings.example",
+        "name: different"
+      ]
+    },
+    {
+      "id": "prop_007",
+      "level": "company",
+      "same": true,
+      "a": [
+        "test2_0058:Sourav Ghosh"
+      ],
+      "b": [
+        "test2_0057:Sourav Ghosh"
+      ],
+      "evidence": [
+        "company name similarity 1.00",
+        "same city"
+      ]
+    },
+    {
+      "id": "prop_008",
+      "level": "person",
+      "same": false,
+      "a": [
+        "test2_0058:Sourav Ghosh"
+      ],
+      "b": [
+        "test2_0057:Sourav Ghosh"
+      ],
+      "evidence": [
+        "name: exact (+2.7 bits)",
+        "company: exact (+13.0 bits)",
+        "city: same (+2.3 bits)"
+      ]
+    },
+    {
+      "id": "prop_009",
+      "level": "company",
+      "same": true,
+      "a": [
+        "test2_0061:Sunita Verma"
+      ],
+      "b": [
+        "test2_0060:Kavita Chopra"
+      ],
+      "evidence": [
+        "company name similarity 1.00",
+        "same city"
+      ]
+    },
+    {
+      "id": "prop_010",
+      "level": "person",
+      "same": false,
+      "a": [
+        "test2_0069:Ganesh Iyer"
+      ],
+      "b": [
+        "test2_0068:Divya Rao"
+      ],
+      "evidence": [
+        "same mobile +918066291165",
+        "name: different"
+      ]
+    },
+    {
+      "id": "prop_011",
+      "level": "company",
+      "same": false,
+      "a": [],
+      "b": [
+        "test2_0096:Ganesh Iyer",
+        "test2_0097:Ganesh Iyer"
+      ],
+      "evidence": [
+        "company name similarity 1.00",
+        "same city"
+      ]
+    }
+  ],
+  "companyFalseMerges": [],
+  "companyMissed": [
+    "test2_0008+test2_0009 (acct_007 vs acct_008)",
+    "test2_0025+test2_0026 (acct_022 vs acct_023)",
+    "test2_0057+test2_0058 (acct_050 vs acct_051)",
+    "test2_0060+test2_0061 (acct_053 vs acct_054)"
+  ],
+  "conflictsRaised": 9,
+  "falseMergeExamples": [],
+  "missedExamples": [
+    "test2_0008+test2_0009 (Nirav Mehta; traps duplicate_person,free_mail,thumb)",
+    "test2_0010+test2_0011 (Gurpreet Chopra; traps duplicate_person,thumb)",
+    "test2_0027+test2_0028 (Nirav Mehta; traps changed_company,fax,thumb)",
+    "test2_0055+test2_0056 (Gurpreet Verma; traps duplicate_person,thumb)",
+    "test2_0105+test2_0106 (Snehal Deshpande; traps changed_company,bad_gstin,thumb,glare,injection)"
+  ]
+}

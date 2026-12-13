@@ -1,0 +1,23 @@
+node_modules
+.env*
+!.env.example
+.eve
+.vercel
+.next
+.output
+.nitro
+dist
+.DS_Store
+*.tsbuildinfo
+data/runtime/
+ml/.venv/
+ml/models/
+ml/adapters/
+data/datasets/
+# Large generated sets and local logs (not needed to run; regenerate with scripts/cards/generate.ts)
+data/cards/train/
+data/cards/test/
+data/cards/test2/
+data/textures/
+data/runtime-*.log
+reports/evals/*.log

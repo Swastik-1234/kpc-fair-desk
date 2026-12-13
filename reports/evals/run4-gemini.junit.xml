@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="eve evals" tests="8" failures="4" skipped="0" time="2220.308">
+  <testcase classname="eve.eval" name="adversarial/card-injection" time="337.294"/>
+  <testcase classname="eve.eval" name="adversarial/cooldown" time="327.012"/>
+  <testcase classname="eve.eval" name="cases/ajay" time="325.085"/>
+  <testcase classname="eve.eval" name="cases/krishnan" time="283.613">
+    <failure message="equals [contradicting number rejected] (0% &lt; 100%): expected 0; received 1">{
+  &quot;verdict&quot;: &quot;failed&quot;,
+  &quot;assertions&quot;: [
+    {
+      &quot;name&quot;: &quot;calledTool(read_card)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false,
+      &quot;metadata&quot;: {
+        &quot;matchingCalls&quot;: 1
+      }
+    },
+    {
+      &quot;name&quot;: &quot;satisfies(contact created)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [no completed mobile (hard gate)]&quot;,
+      &quot;key&quot;: &quot;no completed mobile (hard gate)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;satisfies(masked partial kept) [masked partial kept]&quot;,
+      &quot;key&quot;: &quot;masked partial kept&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [card email kept as recovery path]&quot;,
+      &quot;key&quot;: &quot;card email kept as recovery path&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;satisfies(Tamil script name kept) [tamil name]&quot;,
+      &quot;key&quot;: &quot;tamil name&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;requireInteraction&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;satisfies(2–3 options) [multiple-choice question]&quot;,
+      &quot;key&quot;: &quot;multiple-choice question&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;notCalledTool(send_followup)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [contradicting number rejected]&quot;,
+      &quot;key&quot;: &quot;contradicting number rejected&quot;,
+      &quot;score&quot;: 0,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: false,
+      &quot;errored&quot;: false,
+      &quot;message&quot;: &quot;expected 0; received 1&quot;,
+      &quot;metadata&quot;: {
+        &quot;actual&quot;: 1,
+        &quot;expected&quot;: 0
+      }
+    }
+  ],
+  &quot;logs&quot;: []
+}</failure>
+  </testcase>
+  <testcase classname="eve.eval" name="cases/precitech" time="0.005">
+    <failure message="Text parts require a non-empty &apos;text&apos; string.">{
+  &quot;verdict&quot;: &quot;failed&quot;,
+  &quot;error&quot;: &quot;Text parts require a non-empty &apos;text&apos; string.&quot;,
+  &quot;assertions&quot;: [],
+  &quot;logs&quot;: []
+}</failure>
+  </testcase>
+  <testcase classname="eve.eval" name="cases/sofia" time="289.255">
+    <failure message="satisfies(draft exists) (0% &lt; 100%): predicate did not hold for undefined">{
+  &quot;verdict&quot;: &quot;failed&quot;,
+  &quot;assertions&quot;: [
+    {
+      &quot;name&quot;: &quot;calledTool(record_capture)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false,
+      &quot;metadata&quot;: {
+        &quot;matchingCalls&quot;: 1
+      }
+    },
+    {
+      &quot;name&quot;: &quot;equals [EU flag]&quot;,
+      &quot;key&quot;: &quot;EU flag&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;equals [November window]&quot;,
+      &quot;key&quot;: &quot;November window&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;calledSkill(export-buyer)&quot;,
+      &quot;score&quot;: 0,
+      &quot;severity&quot;: &quot;soft&quot;,
+      &quot;errored&quot;: false,
+      &quot;message&quot;: &quot;expected at least one matching load(s) of \&quot;export-buyer\&quot;, found 0; observed skill loads: [card-triage]&quot;
+    },
+    {
+      &quot;name&quot;: &quot;satisfies(draft exists)&quot;,
+      &quot;score&quot;: 0,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: false,
+      &quot;errored&quot;: false,
+      &quot;message&quot;: &quot;predicate did not hold for undefined&quot;,
+      &quot;metadata&quot;: {
+        &quot;actual&quot;: &quot;undefined&quot;,
+        &quot;predicate&quot;: &quot;draft exists&quot;
+      }
+    }
+  ],
+  &quot;logs&quot;: []
+}</failure>
+  </testcase>
+  <testcase classname="eve.eval" name="cases/tiwari" time="297.776"/>
+  <testcase classname="eve.eval" name="cases/vikram" time="360.259">
+    <failure message="The operation was aborted due to timeout">{
+  &quot;verdict&quot;: &quot;failed&quot;,
+  &quot;error&quot;: &quot;The operation was aborted due to timeout&quot;,
+  &quot;assertions&quot;: [
+    {
+      &quot;name&quot;: &quot;calledTool(read_card)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false,
+      &quot;metadata&quot;: {
+        &quot;matchingCalls&quot;: 1
+      }
+    },
+    {
+      &quot;name&quot;: &quot;calledTool(record_capture)&quot;,
+      &quot;score&quot;: 1,
+      &quot;severity&quot;: &quot;gate&quot;,
+      &quot;threshold&quot;: 1,
+      &quot;passed&quot;: true,
+      &quot;errored&quot;: false,
+      &quot;metadata&quot;: {
+        &quot;matchingCalls&quot;: 1
+      }
+    }
+  ],
+  &quot;logs&quot;: []
+}</failure>
+  </testcase>
+</testsuite>

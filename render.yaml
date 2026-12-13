@@ -1,0 +1,24 @@
+# Render Blueprint: one free Docker web service. Secrets are entered in the Render dashboard, never here.
+services:
+  - type: web
+    name: kpc-fair-desk
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DESK_PASSWORD
+        sync: false
+      - key: EXPO_DEMO_TOKEN
+        generateValue: true
+      - key: AGENT_PROVIDER
+        value: sarvam
+      - key: AGENT_FALLBACK
+        value: gemini
+      - key: STT_PROVIDER
+        value: sarvam
+      - key: EXPO_SEND_MODE
+        value: dryrun
