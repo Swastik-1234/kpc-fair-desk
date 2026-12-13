@@ -5,6 +5,7 @@ import { openRep } from "../lib/nav.ts";
 import { DataProvider, askAgent, go, href, useData, useRoute, type Route } from "./data.tsx";
 import AgentPanel from "./Agent.tsx";
 import Inbox, { inboxItems } from "./Inbox.tsx";
+import Home from "./Home.tsx";
 import Companies from "./Companies.tsx";
 import Company from "./Company.tsx";
 import People from "./People.tsx";
@@ -18,6 +19,7 @@ export default function Desk() {
 }
 
 const NAV: { r: Route; label: string; icon: IconName; key: string }[] = [
+  { r: { page: "home" }, label: "Home", icon: "home", key: "h" },
   { r: { page: "inbox" }, label: "Inbox", icon: "inbox", key: "i" },
   { r: { page: "companies" }, label: "Companies", icon: "building", key: "c" },
   { r: { page: "people" }, label: "People", icon: "people", key: "p" },
@@ -93,7 +95,7 @@ function Shell() {
       <div className={`desk ${agentOpen ? "with-agent" : ""}`}>
         <nav className="side" aria-label="Main">
           <div className="side-top">
-            <div className="ws"><div className="ws-logo">K</div><div><div className="ws-name">KPC Fair Desk</div><div className="ws-sub">Pragati Maidan · Dec 2026</div></div></div>
+            <div className="ws"><div className="ws-logo" aria-hidden><svg viewBox="0 0 24 24" width="16" height="16"><path d="M5 4v16M5 12l8-8M9 9l8 11" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg></div><div><div className="ws-name">KPC Fair Desk</div><div className="ws-sub">Pragati Maidan · Dec 2026</div></div></div>
             <button className="side-search" onClick={() => dispatchEvent(new Event("fd:cmdk"))}><Icon name="search" size={14} />Search<Kbd>⌘K</Kbd></button>
           </div>
           <div className="side-nav">
@@ -135,6 +137,7 @@ function Shell() {
             <>
               {!agentUp ? <div style={{ padding: "12px 24px 0" }}><div className="banner"><Icon name="pause" />The agent is offline, so the desk is read-only: approvals, drafting and settling wait until it's back.</div></div> : null}
               <div className="route" key={`${route.page}:${(route as { id?: string }).id ?? ""}:${(route as { section?: string }).section ?? ""}`}>
+              {route.page === "home" && <Home items={items} />}
               {route.page === "inbox" && <Inbox items={items} />}
               {route.page === "companies" && <Companies />}
               {route.page === "company" && <Company id={route.id} tab={route.tab} />}

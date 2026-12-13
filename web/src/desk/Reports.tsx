@@ -1,4 +1,4 @@
-import { Icon, Tier, Who } from "../ds.tsx";
+import { Donut, Icon, Tier, Who } from "../ds.tsx";
 import { CATEGORY, firstName, inr } from "../lib/format.ts";
 import { askAgent, useData } from "./data.tsx";
 import { Metric } from "./Inbox.tsx";
@@ -54,7 +54,7 @@ export default function Reports() {
         <div className="card"><div className="card-h"><h3>Promises by rep</h3></div><div className="card-b">
           <table className="tbl" style={{ border: 0 }}><thead><tr><th>Rep</th><th>Kept</th><th>Overdue</th><th>Open</th></tr></thead><tbody>{r.byRep.map((x) => <tr key={x.rep} style={{ cursor: "default" }}><td><Who who={x.rep} /></td><td className="mono">{x.kept}/{x.total}{x.keptLate ? <span className="cell-sub"> · {x.keptLate} late</span> : null}</td><td className={`mono ${x.overdue ? "late" : ""}`}>{x.overdue}</td><td className="mono">{x.open}</td></tr>)}</tbody></table>
         </div></div>
-        <div className="card"><div className="card-h"><h3>Who came</h3></div><div className="card-b"><Bars data={r.mix.byCategory} labels={CATEGORY} /></div></div>
+        <div className="card"><div className="card-h"><h3>Who came</h3></div><div className="card-b"><Donut data={r.mix.byCategory} labels={CATEGORY} colors={{ buyer: "var(--accent)", export_buyer: "#7c3aed", supplier: "var(--amber)", competitor: "var(--red)", competitor_channel: "#f97316", service_provider: "var(--fg-faint)", unknown: "#94a3b8" }} /></div></div>
         <div className="card"><div className="card-h"><h3>What they asked for</h3><span className="muted small">matched to our product list</span></div><div className="card-b"><Bars data={r.productAsks} labels={PRODUCT} /></div></div>
         <div className="card"><div className="card-h"><h3>Lessons for the next fair</h3><span className="muted small">computed from what went wrong here</span></div><div className="card-b">{r.lessons.length ? <ol style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 8 }}>{r.lessons.map((l) => <li key={l}>{l}</li>)}</ol> : <div className="muted">Not enough data yet.</div>}</div></div>
       </div>

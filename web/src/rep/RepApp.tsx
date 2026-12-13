@@ -151,8 +151,14 @@ function Home({ d, rep, ask, reload, goScan, toast }: { d: Overview | null; rep:
         <button className="btn sm" onClick={() => { setDoing(c.id); setEv(""); }}><Icon name="check" size={13} />Done</button>
         {st(c.id) === "overdue" ? <button className="btn sm ghost" onClick={() => ask(`"${c.what}" for ${name(c.accountId)} is late. Draft a short note with a new date.`, true)}>Tell the buyer</button> : null}</>}</div>
     </div>); };
+  const total = b.commitments.filter((c) => c.promisedBy === rep).length, keptN = b.commitments.filter((c) => c.promisedBy === rep && c.status === "done").length;
+  const R = 26, C = 2 * Math.PI * R, P = total ? keptN / total : 0;
   return (
     <>
+      <div className="rep-hero">
+        <div className="ring" style={{ padding: 6 }}><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden><circle cx="32" cy="32" r={R} className="ring-bg" style={{ strokeWidth: 7 }} /><circle cx="32" cy="32" r={R} className="ring-fg" style={{ strokeWidth: 7 }} strokeDasharray={C} strokeDashoffset={C * (1 - P)} transform="rotate(-90 32 32)" /></svg><div className="ring-c" style={{ width: 64, height: 64 }}><b style={{ fontSize: 16 }}>{keptN}</b><span>/{total}</span></div></div>
+        <div><h2>{late.length ? `${late.length} promise${late.length === 1 ? "" : "s"} late` : now.length ? `${now.length} due today` : "You're on top of it"}</h2><p>{keptN} of {total} promises kept · {fresh.length} lead{fresh.length === 1 ? "" : "s"} waiting for a first message</p></div>
+      </div>
       <div className="fstats">
         <div className={`fstat ${late.length ? "alarm" : ""}`}><b>{late.length}</b><span>overdue</span></div>
         <div className="fstat"><b>{now.length}</b><span>due today</span></div>

@@ -60,12 +60,13 @@ export function lookups(d: Overview) {
 
 /* ------------------------------------------------------------------ routing (hash, so reload and Back work) */
 export type Route =
-  | { page: "inbox" } | { page: "companies" } | { page: "company"; id: string; tab?: string }
+  | { page: "home" } | { page: "inbox" } | { page: "companies" } | { page: "company"; id: string; tab?: string }
   | { page: "people" } | { page: "person"; id: string } | { page: "promises" } | { page: "reports" }
   | { page: "settings"; section: "integrations" | "audit" | "team" };
 export function parseRoute(h = location.hash): Route {
   const p = h.replace(/^#\/?/, "").split("/");
   switch (p[0]) {
+    case "inbox": return { page: "inbox" };
     case "companies": return p[1] ? { page: "company", id: p[1], tab: p[2] } : { page: "companies" };
     case "people": return p[1] ? { page: "person", id: p[1] } : { page: "people" };
     case "promises": return { page: "promises" };
@@ -76,7 +77,7 @@ export function parseRoute(h = location.hash): Route {
     case "pipeline": case "contacts": return { page: "companies" };
     case "audit": return { page: "settings", section: "audit" };
     case "report": return { page: "reports" };
-    default: return { page: "inbox" };
+    default: return { page: "home" };
   }
 }
 export const href = (r: Route): string =>

@@ -229,3 +229,22 @@ export function CardThumb({ captureId, name, size = "sm" }: { captureId?: string
   const src = `/api/photo/${captureId}`;
   return <img className={`thumb ${size}`} src={src} alt="" loading="lazy" onError={() => setOk(false)} onClick={(e) => { e.stopPropagation(); zoom(src, name ?? undefined); }} title="Open the card photo" />;
 }
+
+/** Donut chart for a small category mix (≤ 7 slices), with its legend. */
+export function Donut({ data, labels, colors }: { data: Record<string, number>; labels: Record<string, string>; colors: Record<string, string> }) {
+  const e = Object.entries(data).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  const total = e.reduce((s, [, v]) => s + v, 0) || 1;
+  const r = 38, c = 2 * Math.PI * r;
+  let off = 0;
+  return (
+    <div className="donut">
+      <svg viewBox="0 0 100 100" width="132" height="132" aria-hidden>
+        <circle cx="50" cy="50" r={r} fill="none" stroke="var(--bg-muted)" strokeWidth="14" />
+        {e.map(([k, v]) => { const len = (v / total) * c; const el = <circle key={k} cx="50" cy="50" r={r} fill="none" stroke={colors[k] ?? "var(--fg-faint)"} strokeWidth="14" strokeDasharray={`${Math.max(0, len - 1.5)} ${c}`} strokeDashoffset={-off} transform="rotate(-90 50 50)" className="donut-s" />; off += len; return el; })}
+        <text x="50" y="48" textAnchor="middle" className="donut-n">{total}</text>
+        <text x="50" y="62" textAnchor="middle" className="donut-l">companies</text>
+      </svg>
+      <ul>{e.map(([k, v]) => <li key={k}><i style={{ background: colors[k] ?? "var(--fg-faint)" }} />{labels[k] ?? k}<b>{v}</b></li>)}</ul>
+    </div>
+  );
+}
