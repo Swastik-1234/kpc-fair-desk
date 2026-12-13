@@ -15,6 +15,14 @@ import RepApp from "./rep/RepApp.tsx";
 
 // Theme: an explicit choice wins, else follow the OS. Storage can be blocked; never let that break the app.
 try { const t = localStorage.getItem("desk:theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch { /* ignore */ }
+try { const s = localStorage.getItem("fd:skin"); if (s) document.documentElement.dataset.skin = s; } catch { /* ignore */ }
+// Cards lit by the cursor (Midnight skin): each card knows where the pointer is over it.
+addEventListener("pointermove", (e) => {
+  const el = (e.target as HTMLElement | null)?.closest?.(".kpi, .panel, .fcard, .lc, .hl") as HTMLElement | null;
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty("--mx", `${e.clientX - r.left}px`); el.style.setProperty("--my", `${e.clientY - r.top}px`);
+}, { passive: true });
 
 import { isRepPath } from "./lib/nav.ts";
 

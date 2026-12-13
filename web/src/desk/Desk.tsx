@@ -90,6 +90,7 @@ function Shell() {
   const tg = conn?.telegram, g = conn?.google, cal = conn?.calendar;
   return (
     <>
+      <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden><defs><linearGradient id="fd-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#8f9dff" /><stop offset="1" stopColor="#c084fc" /></linearGradient></defs></svg>
       <CommandPalette commands={commands} />
       <Lightbox />
       <div className={`desk ${agentOpen ? "with-agent" : ""}`}>
@@ -118,6 +119,7 @@ function Shell() {
             </div>
           </div>
           <div className="side-foot">
+            <SkinPicker />
             <a className={`conn ${!tg?.configured ? "" : tg.live ? "ok" : "warn"}`} href={href({ page: "settings", section: "integrations" })} title={tg?.error ?? undefined}><i /><span>Telegram</span><span>{!tg?.configured ? "off" : tg.live ? `${tg.linked.length} linked` : "check"}</span></a>
             <a className={`conn ${!g?.configured ? "" : g.lastSync?.ok === false ? "bad" : "ok"}`} href={href({ page: "settings", section: "integrations" })}><i /><span>Google Sheet</span><span>{!g?.configured ? "off" : g.lastSync ? ago(g.lastSync.at) : "never"}</span></a>
             <a className={`conn ${cal?.configured ? "ok" : ""}`} href={href({ page: "promises" })}><i /><span>Calendar</span><span>{cal?.upcoming ? `${cal.upcoming} booked` : cal?.configured ? "on" : "off"}</span></a>
@@ -182,3 +184,15 @@ function Loading() {
   return <div className="page" aria-busy="true"><div className="skel" style={{ width: 220, height: 20 }} /><div className="metrics">{[0, 1, 2, 3].map((i) => <div key={i} className="metric"><div className="skel" style={{ width: "50%" }} /><div className="skel" style={{ height: 22, width: "35%", marginTop: 8 }} /></div>)}</div><div className="skel" style={{ height: 320 }} /></div>;
 }
 
+
+/** Pick the desk's look. Each skin restyles every page; the choice is remembered on this browser. */
+const SKINS: { id: string; label: string }[] = [{ id: "", label: "Base" }, { id: "midnight", label: "Midnight" }, { id: "bento", label: "Bento" }, { id: "signal", label: "Signal" }];
+function SkinPicker() {
+  const [skin, setSkin] = useState(() => document.documentElement.dataset.skin ?? "");
+  const pick = (s: string) => {
+    setSkin(s);
+    if (s) document.documentElement.dataset.skin = s; else delete document.documentElement.dataset.skin;
+    try { if (s) localStorage.setItem("fd:skin", s); else localStorage.removeItem("fd:skin"); } catch { /* ignore */ }
+  };
+  return <div className="skins" role="group" aria-label="Look">{SKINS.map((s) => <button key={s.id || "base"} className={`skin-b s-${s.id || "base"} ${skin === s.id ? "on" : ""}`} onClick={() => pick(s.id)} title={`${s.label} look`}>{s.label}</button>)}</div>;
+}
