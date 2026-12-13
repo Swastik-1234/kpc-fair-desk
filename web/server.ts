@@ -189,6 +189,9 @@ async function autoSync() {
   } catch (e) { tx((b) => recordSyncEvent(b, { integration: "sheets", ok: false, actor: "auto", detail: `failed: ${(e as Error).message}` })); /* next tick retries */ }
 }
 setInterval(() => void autoSync(), 60_000);
+// Free hosts put an idle service to sleep and wipe its disk, losing uploaded cards. While deployed,
+// ping our own public URL every 10 minutes so the demo stays awake (Render: 750 free hours/month).
+if (process.env.RENDER_EXTERNAL_URL) setInterval(() => { void fetch(`${process.env.RENDER_EXTERNAL_URL}/healthz`).catch(() => {}); }, 10 * 60_000);
 
 const MIME: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".json": "application/json", ".woff2": "font/woff2" };
 const json = (res: ServerResponse, code: number, body: unknown) => { res.writeHead(code, { "content-type": "application/json", "cache-control": "no-store" }); res.end(JSON.stringify(body)); };
@@ -224,7 +227,7 @@ createServer(async (req, res) => {
       const { rep, sessionId, text, image } = await body(req) as { rep: string; sessionId?: string; text?: string; image?: string };
       const client = clientFor(rep);
       const message = image
-        ? [{ type: "text" as const, text: text || "(card photo)" }, { type: "file" as const, mediaType: image.slice(5, image.indexOf(";")), filename: image.startsWith("data:audio") ? "voice-note.m4a" : "card.jpg", data: image }]
+        ? [{ type: "text" as const, text: text || "(card photo)" }, { type: "file" as const, mediaType: image.slice(5, image.indexOf(";")), filename: image.startsWith("data:audio") ? `voice-${Date.now()}.wav` : `card-${Date.now()}-${Math.random().toString(36).slice(2, 6)}.jpg`, data: image }]
         : text ?? "";
       // Live progress: with Accept: application/x-ndjson the reply streams one JSON line per real
       // tool step as the agent calls it (read_card, record_capture, ...), then a final "done" line.
