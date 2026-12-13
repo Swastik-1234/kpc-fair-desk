@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Avatar, CommandPalette, Icon, Kbd, ToastHost, type Cmd, type IconName } from "../ds.tsx";
+import { Avatar, CommandPalette, Icon, Kbd, Lightbox, ToastHost, type Cmd, type IconName } from "../ds.tsx";
 import { ago, firstName } from "../lib/format.ts";
 import { openRep } from "../lib/nav.ts";
 import { DataProvider, askAgent, go, href, useData, useRoute, type Route } from "./data.tsx";
@@ -89,6 +89,7 @@ function Shell() {
   return (
     <>
       <CommandPalette commands={commands} />
+      <Lightbox />
       <div className={`desk ${agentOpen ? "with-agent" : ""}`}>
         <nav className="side" aria-label="Main">
           <div className="side-top">
@@ -133,6 +134,7 @@ function Shell() {
           {d ? (
             <>
               {!agentUp ? <div style={{ padding: "12px 24px 0" }}><div className="banner"><Icon name="pause" />The agent is offline, so the desk is read-only: approvals, drafting and settling wait until it's back.</div></div> : null}
+              <div className="route" key={`${route.page}:${(route as { id?: string }).id ?? ""}:${(route as { section?: string }).section ?? ""}`}>
               {route.page === "inbox" && <Inbox items={items} />}
               {route.page === "companies" && <Companies />}
               {route.page === "company" && <Company id={route.id} tab={route.tab} />}
@@ -141,6 +143,7 @@ function Shell() {
               {route.page === "promises" && <Promises />}
               {route.page === "reports" && <Reports />}
               {route.page === "settings" && <Settings section={route.section} />}
+              </div>
             </>
           ) : null}
         </main>

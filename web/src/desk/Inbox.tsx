@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, type OpenInteraction, type Overview } from "../api.ts";
-import { Avatar, CoLogo, Empty, FreeAnswer, Icon, Kbd, Md, Tier, Who, useKeys, useToast, type IconName } from "../ds.tsx";
+import { Avatar, CoLogo, CountUp, Empty, FreeAnswer, Icon, Kbd, Md, Tier, Who, useKeys, useToast, type IconName } from "../ds.tsx";
 import { CATEGORY, ago, dueLabel, firstName, fmtDate, fmtDateTime, inr, istToday, plusDays, relDays } from "../lib/format.ts";
 import { askAgent, go, lookups, useData } from "./data.tsx";
 
@@ -121,7 +121,10 @@ export default function Inbox({ items }: { items: Item[] }) {
 }
 
 export function Metric({ label, v, h, bad, meter, mark }: { label: string; v: string | number; h?: string; bad?: boolean; meter?: number; mark?: number }) {
-  return <div className="metric"><span className="label">{label}</span><span className={`v ${bad ? "bad" : ""}`}>{v}</span>{meter != null ? <div className="meter"><i className={bad ? "bad" : ""} style={{ width: `${Math.max(2, Math.min(100, meter))}%` }} />{mark != null ? <b style={{ left: `${mark}%` }} title={`benchmark ${mark}%`} /> : null}</div> : null}{h ? <span className="h">{h}</span> : null}</div>;
+  // Plain numbers and percentages count up into place; formatted values (₹, arrows) appear as they are.
+  const pct = typeof v === "string" ? v.match(/^(\d+)%$/) : null;
+  const shown = typeof v === "number" ? <CountUp value={v} /> : pct ? <><CountUp value={Number(pct[1])} />%</> : v;
+  return <div className="metric"><span className="label">{label}</span><span className={`v ${bad ? "bad" : ""}`}>{shown}</span>{meter != null ? <div className="meter"><i className={bad ? "bad" : ""} style={{ width: `${Math.max(2, Math.min(100, meter))}%` }} />{mark != null ? <b style={{ left: `${mark}%` }} title={`benchmark ${mark}%`} /> : null}</div> : null}{h ? <span className="h">{h}</span> : null}</div>;
 }
 
 function Detail({ it, register }: { it: Item; register: (f: (k: string) => void) => void }) {

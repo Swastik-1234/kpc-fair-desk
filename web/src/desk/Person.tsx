@@ -1,4 +1,4 @@
-import { Avatar, CoLogo, Empty, Icon, Tier, Who } from "../ds.tsx";
+import { Avatar, CardThumb, CoLogo, Empty, Icon, Tier, Who } from "../ds.tsx";
 import { CATEGORY, ago, firstName, fmtDate } from "../lib/format.ts";
 import { askAgent, go, useData } from "./data.tsx";
 import { CardEvidence, PromiseList } from "./Company.tsx";
@@ -25,7 +25,7 @@ export default function Person({ id }: { id: string }) {
     <div className="rec">
       <aside className="rec-side">
         <div className="rec-id">
-          <span className="avatar lg" style={{ width: 44, height: 44, fontSize: 15, background: "var(--bg-muted)", color: "var(--fg-2)", border: "1px solid var(--border)" }}>{(c.name ?? "?").split(/\s+/).map((x) => x[0]).join("").slice(0, 2)}</span>
+          <CardThumb captureId={caps.find((x) => x.source === "photo")?.id} name={c.name} size="lg" />
           <div><h1>{c.name ?? "Unnamed"}{c.nameNative ? <span className="indic muted" style={{ fontWeight: 400 }}> {c.nameNative}</span> : null}</h1><div className="sub">{c.title ?? "Title not on the card"}{a ? <> at <a href={`#/companies/${a.id}`}>{a.name}</a></> : null}</div></div>
           <div className="row wrap">{a ? <span className="badge">{CATEGORY[a.category]}</span> : null}{a ? <Tier tier={a.tier} /> : null}{c.optOut ? <span className="badge red">Opted out</span> : c.whatsappOptIn ? <span className="badge green">WhatsApp OK</span> : <span className="badge">Email only</span>}</div>
           {!c.doNotContact && a ? <div className="rec-actions"><button className="btn primary sm" onClick={() => askAgent({ rep: a.ownerId ?? "neha", text: `Draft the next follow-up to ${c.name} at ${a.name}.`, send: true })}><Icon name="sparkle" size={14} />Draft follow-up</button><button className="btn sm" onClick={() => askAgent({ rep: a.ownerId ?? "neha", text: `${c.name} (${a.name}) replied: ` })}><Icon name="chat" size={14} />Log reply</button></div> : null}

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { api } from "../api.ts";
-import { Avatar, CoLogo, Empty, Icon, Stage, Tier, Who, useToast } from "../ds.tsx";
+import { Avatar, CardThumb, CoLogo, Empty, Icon, Stage, Tier, Who, useToast, zoom } from "../ds.tsx";
 import { CATEGORY, KIND, ago, dueLabel, firstName, fmtDate, inr, istDay, istToday, plusDays } from "../lib/format.ts";
 import { askAgent, go, href, useData, type Account, type Capture, type Commitment, type Contact, type Ledger, type Outbox } from "./data.tsx";
 import Timeline from "./Timeline.tsx";
@@ -45,7 +45,7 @@ export default function Company({ id, tab: tab0 }: { id: string; tab?: string })
     <div className="rec">
       <aside className="rec-side">
         <div className="rec-id">
-          <CoLogo name={a.name} size="lg" />
+          <CardThumb captureId={m.caps.find((c) => c.source === "photo")?.id} name={a.name} size="lg" />
           <div><h1>{a.name ?? a.companyDomain ?? "Unnamed company"}</h1><div className="sub">{[a.city, a.website ?? a.companyDomain].filter(Boolean).join(" · ")}</div></div>
           <div className="row wrap"><span className={`badge ${a.category === "export_buyer" || a.isEu ? "violet" : a.category === "buyer" ? "blue" : a.category.startsWith("competitor") ? "red" : a.category === "supplier" ? "amber" : ""}`}>{CATEGORY[a.category]}</span><Tier tier={a.tier} /><Stage stage={st} />{a.doNotQuote ? <span className="badge red">Do not quote</span> : null}{a.isEu ? <span className="badge outline">EU · opt-out line</span> : null}</div>
           {outbound ? (
@@ -230,7 +230,7 @@ export function CardEvidence({ cap }: { cap: Capture }) {
   return (
     <div className="cardshot">
       <div className="stack" style={{ gap: 6 }}>
-        {cap.source === "photo" ? <img src={api.photo(cap.id)} alt={`Card photographed by ${firstName(cap.capturedBy)}`} onError={(e) => { (e.target as HTMLImageElement).replaceWith(Object.assign(document.createElement("div"), { className: "noimg", textContent: "Recorded without a stored photo (demo seed)" })); }} /> : <div className="noimg">{cap.source === "voice" ? "Voice note, no card photo" : "Typed note, no card photo"}</div>}
+        {cap.source === "photo" ? <img className="zoomable" onClick={() => zoom(api.photo(cap.id), `${firstName(cap.capturedBy)} · ${new Date(cap.capturedAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })} IST`)} src={api.photo(cap.id)} alt={`Card photographed by ${firstName(cap.capturedBy)}`} onError={(e) => { (e.target as HTMLImageElement).replaceWith(Object.assign(document.createElement("div"), { className: "noimg", textContent: "Recorded without a stored photo (demo seed)" })); }} /> : <div className="noimg">{cap.source === "voice" ? "Voice note, no card photo" : "Typed note, no card photo"}</div>}
         <div className="muted small row"><Avatar who={cap.capturedBy} />{firstName(cap.capturedBy)} · {new Date(cap.capturedAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })} IST{cap.channel ? ` · ${cap.channel}` : ""}</div>
       </div>
       <div className="attrs">

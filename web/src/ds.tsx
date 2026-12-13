@@ -192,3 +192,40 @@ export function FreeAnswer({ disabled, onAnswer }: { disabled: boolean; onAnswer
     </div>
   );
 }
+
+/** A number that settles into place the first time it appears (and again when it changes). */
+export function CountUp({ value, ms = 600 }: { value: number; ms?: number }) {
+  const [n, setN] = useState(value);
+  const from = useRef(0);
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setN(value); from.current = value; return; }
+    const start = performance.now(), a = from.current, b = value;
+    let raf = 0;
+    const step = (t: number) => { const p = Math.min(1, (t - start) / ms); const e = 1 - Math.pow(1 - p, 3); setN(Math.round(a + (b - a) * e)); if (p < 1) raf = requestAnimationFrame(step); else from.current = b; };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [value, ms]);
+  return <span className="count-up">{n.toLocaleString("en-IN")}</span>;
+}
+
+/** Full-screen photo viewer: click any card photo; Esc or click to close. */
+export function Lightbox() {
+  const [img, setImg] = useState<{ src: string; cap?: string } | null>(null);
+  useEffect(() => {
+    const o = (e: Event) => setImg((e as CustomEvent<{ src: string; cap?: string }>).detail);
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") setImg(null); };
+    addEventListener("fd:zoom", o); addEventListener("keydown", k);
+    return () => { removeEventListener("fd:zoom", o); removeEventListener("keydown", k); };
+  }, []);
+  if (!img) return null;
+  return <div className="lightbox" role="dialog" aria-modal="true" aria-label="Card photo" onClick={() => setImg(null)}><img src={img.src} alt={img.cap ?? "Card photo"} />{img.cap ? <span className="cap">{img.cap}</span> : null}</div>;
+}
+export const zoom = (src: string, cap?: string) => dispatchEvent(new CustomEvent("fd:zoom", { detail: { src, cap } }));
+
+/** The business card as the identity (Sansan): a small photo of the card, falling back to a letter mark. */
+export function CardThumb({ captureId, name, size = "sm" }: { captureId?: string | null; name: string | null | undefined; size?: "sm" | "lg" }) {
+  const [ok, setOk] = useState(true);
+  if (!captureId || !ok) return <CoLogo name={name} size={size === "lg" ? "lg" : undefined} />;
+  const src = `/api/photo/${captureId}`;
+  return <img className={`thumb ${size}`} src={src} alt="" loading="lazy" onError={() => setOk(false)} onClick={(e) => { e.stopPropagation(); zoom(src, name ?? undefined); }} title="Open the card photo" />;
+}

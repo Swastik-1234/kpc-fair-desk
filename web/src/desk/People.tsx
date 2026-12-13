@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Avatar, CoLogo, Empty, Icon, Tier } from "../ds.tsx";
+import { Avatar, CardThumb, CoLogo, Empty, Icon, Tier } from "../ds.tsx";
 import { CATEGORY, downloadCsv, firstName, fmtDate } from "../lib/format.ts";
 import { go, useData } from "./data.tsx";
 
@@ -16,7 +16,7 @@ export default function People() {
   const rows = b.contacts.map((c) => {
     const a = b.accounts.find((x) => x.id === c.accountId);
     const caps = b.captures.filter((x) => c.captureIds.includes(x.id)).sort((x, y) => x.capturedAt.localeCompare(y.capturedAt));
-    return { c, a, first: caps[0]?.capturedAt ?? null, cards: caps.length };
+    return { c, a, first: caps[0]?.capturedAt ?? null, cards: caps.length, photo: caps.find((x) => x.source === "photo")?.id };
   }).filter((r) => (rep === "all" || r.c.capturedBy.includes(rep)) && (!q || `${r.c.name} ${r.c.title} ${r.a?.name} ${r.c.city}`.toLowerCase().includes(q.toLowerCase())))
     .sort((x, y) => (y.first ?? "").localeCompare(x.first ?? ""));
   return (
@@ -34,9 +34,9 @@ export default function People() {
         <div className="tbl-wrap">
           <table className="tbl">
             <thead><tr><th>Name</th><th>Company</th><th>Reach</th><th>Met by</th><th>First met</th><th>Cards</th></tr></thead>
-            <tbody>{rows.map(({ c, a, first, cards }) => (
+            <tbody>{rows.map(({ c, a, first, cards, photo }) => (
               <tr key={c.id} onClick={() => go({ page: "person", id: c.id })} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && go({ page: "person", id: c.id })}>
-                <td><div className="cell-co"><span className="avatar lg" style={{ background: "var(--bg-muted)", color: "var(--fg-2)", border: "1px solid var(--border)" }}>{(c.name ?? "?").split(/\s+/).map((x) => x[0]).join("").slice(0, 2)}</span><div><b>{c.name ?? "Unnamed"}</b>{c.nameNative ? <span className="indic muted"> {c.nameNative}</span> : null}<div className="cell-sub">{c.title ?? "—"}</div></div></div></td>
+                <td><div className="cell-co"><CardThumb captureId={photo} name={c.name} /><div><b>{c.name ?? "Unnamed"}</b>{c.nameNative ? <span className="indic muted"> {c.nameNative}</span> : null}<div className="cell-sub">{c.title ?? "—"}</div></div></div></td>
                 <td>{a ? <div className="row"><CoLogo name={a.name} /><div><div>{a.name}</div><div className="cell-sub row" style={{ gap: 6 }}>{CATEGORY[a.category]}<Tier tier={a.tier} /></div></div></div> : "—"}</td>
                 <td className="small">{c.emails[0] ? <div className="mono trunc" style={{ maxWidth: 220 }}>{c.emails[0]}</div> : null}{c.mobiles[0] ? <div className="mono">{c.mobiles[0]}</div> : c.maskedPhones[0] ? <div className="mask muted">{c.maskedPhones[0].replace(/X/gi, "•")} <span className="badge amber">hidden</span></div> : null}{c.optOut ? <span className="badge red">opted out</span> : c.whatsappOptIn ? <span className="badge green">WhatsApp OK</span> : null}</td>
                 <td><span className="row" style={{ gap: 3 }}>{c.capturedBy.map((r) => <Avatar key={r} who={r} />)}<span className="cell-sub" style={{ marginLeft: 4 }}>{c.capturedBy.map(firstName).join(", ")}</span></span></td>

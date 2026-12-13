@@ -521,3 +521,89 @@ table.tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size
 .queue-note { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 8px; background: var(--amber-soft); color: var(--amber-text); font-size: 12.5px; font-weight: 500; }
 .chat { display: grid; gap: 10px; }
 .app-compose { position: sticky; bottom: 62px; background: var(--bg); padding: 8px 0 4px; }
+
+/* ===================================================================================================
+   Motion: every animation answers "what just changed?" (a page arrived, a panel opened, a row was
+   chosen, a number settled). 120–240 ms, ease-out, nothing loops except "working" indicators.
+   =================================================================================================== */
+:root { --ease: cubic-bezier(.2, .8, .2, 1); --ease-spring: cubic-bezier(.34, 1.4, .64, 1); --t-fast: 120ms; --t: 180ms; --t-slow: 260ms; }
+@keyframes fd-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes fd-fade { from { opacity: 0; } }
+@keyframes fd-slide-l { from { opacity: .4; transform: translateX(24px); } }
+@keyframes fd-pop { from { opacity: 0; transform: translate(-50%, 8px) scale(.98); } }
+@keyframes fd-grow { from { transform: scaleX(0); } }
+@keyframes fd-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); } 100% { box-shadow: 0 0 0 18px transparent; } }
+@keyframes fd-blink { 50% { opacity: .35; } }
+
+.route { animation: fd-in var(--t-slow) var(--ease) both; }
+.agent { animation: fd-slide-l var(--t-slow) var(--ease) both; }
+.cmdk { animation: fd-pop var(--t) var(--ease) both; transform-origin: top center; }
+.scrim { animation: fd-fade var(--t) ease-out both; }
+.ix-pane { animation: fd-in var(--t) var(--ease) both; }
+.am { animation: fd-in var(--t) var(--ease) both; }
+.am-ask.appr { animation: fd-in var(--t) var(--ease) both; }
+.subform, .msg, .summary { animation: fd-fade var(--t) ease-out both; }
+.stages > div > i, .meter > i, .bar .tr i, .fstep .tr i, .valbar i { transform-origin: left center; animation: fd-grow var(--t-slow) var(--ease) both; }
+.stages > div:nth-child(2) > i { animation-delay: 40ms; } .stages > div:nth-child(3) > i { animation-delay: 80ms; } .stages > div:nth-child(4) > i { animation-delay: 120ms; }
+.tbl tbody tr { animation: fd-fade var(--t) ease-out both; }
+.tbl tbody tr:nth-child(-n+12) { animation-delay: calc(var(--i, 0) * 18ms); }
+.ix-row, .nav, .view-tab, .tabs button, .chip, .seg button, .fcard, .lc, .ot-p, .conn, .tbl td, .integ, .hl { transition: background var(--t-fast) ease-out, color var(--t-fast) ease-out, border-color var(--t-fast) ease-out, box-shadow var(--t-fast) ease-out, transform var(--t-fast) var(--ease); }
+.btn { transition: background var(--t-fast) ease-out, border-color var(--t-fast) ease-out, box-shadow var(--t-fast) ease-out, transform 80ms ease-out; }
+.btn:active:not(:disabled), .chip:active, .fcard:active, .lc:active { transform: translateY(1px) scale(.985); }
+.lc:hover, .ot-p:hover, .fcard:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.tabs button, .view-tab { position: relative; }
+.ix-row.on { transition: box-shadow var(--t) var(--ease), background var(--t) var(--ease); }
+.am-step.run { animation: fd-blink 1.6s ease-in-out infinite; }
+.toast { animation: fd-in var(--t) var(--ease-spring) both; }
+.count-up { font-variant-numeric: tabular-nums; }
+
+/* photo lightbox */
+.zoomable { cursor: zoom-in; transition: transform var(--t) var(--ease), box-shadow var(--t) var(--ease); }
+.zoomable:hover { transform: scale(1.01); box-shadow: var(--shadow-md); }
+.lightbox { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 24px; background: rgba(9, 9, 11, .82); animation: fd-fade var(--t) ease-out both; cursor: zoom-out; }
+.lightbox img { max-width: min(1200px, 100%); max-height: calc(100vh - 96px); border-radius: 10px; box-shadow: 0 30px 80px -20px rgba(0,0,0,.7); animation: fd-in var(--t-slow) var(--ease) both; }
+.lightbox .cap { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); color: #e4e4e7; font-size: 12.5px; background: rgba(0,0,0,.45); padding: 6px 12px; border-radius: 999px; }
+
+/* rep app: a live camera ring and a sliding tab indicator */
+.scan-hero .big { animation: fd-ring 2.4s var(--ease) infinite; }
+.scan-hero .big:hover { transform: scale(1.04); }
+.app-nav button { transition: color var(--t-fast) ease-out; }
+.app-nav button.on::after { content: ""; position: absolute; top: -6px; left: 50%; width: 22px; height: 3px; border-radius: 3px; background: var(--accent); transform: translateX(-50%); animation: fd-grow var(--t) var(--ease) both; }
+.app-nav button:has(.scan-btn).on::after { display: none; }
+.app-body > * { animation: fd-in var(--t) var(--ease) both; }
+
+/* depth: a quiet sense of layers without gradients */
+.metrics, .tbl-wrap, .card, .inbox, .promise-list, .msg { box-shadow: var(--shadow-sm); }
+.side { box-shadow: inset -1px 0 0 var(--border); }
+
+@media (prefers-reduced-motion: reduce) {
+  .route, .agent, .cmdk, .scrim, .ix-pane, .am, .subform, .msg, .summary, .tbl tbody tr, .toast, .lightbox, .lightbox img, .app-body > *, .stages > div > i, .meter > i, .bar .tr i, .fstep .tr i, .valbar i, .scan-hero .big, .am-step.run { animation: none !important; }
+}
+.thumb { flex: none; object-fit: cover; border-radius: 5px; border: 1px solid var(--border); background: var(--bg-muted); cursor: zoom-in; transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease); }
+.thumb.sm { width: 40px; height: 26px; }
+.thumb.lg { width: 112px; height: 72px; border-radius: 8px; box-shadow: var(--shadow-md); }
+.thumb:hover { transform: scale(1.06); box-shadow: var(--shadow-md); }
+
+/* Layouts respond to the space the page actually has (the agent panel takes 420 px), not the window. */
+.main { container-type: inline-size; container-name: main; }
+@container main (max-width: 900px) {
+  .settings { grid-template-columns: 1fr; }
+  .settings > nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  .settings > nav .nav { width: auto; }
+  .rec { grid-template-columns: 1fr; }
+  .rec-side { border-right: 0; border-bottom: 1px solid var(--border); }
+  .rec-main .tabs { top: 48px; }
+  .inbox { grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); }
+  .rgrid { grid-template-columns: 1fr !important; }
+  .cardshot { grid-template-columns: 1fr; }
+}
+@container main (max-width: 680px) {
+  .inbox { grid-template-columns: 1fr; }
+  .ix-list, .ix-detail { max-height: none; }
+  .page { padding: 16px; }
+  .page-h .right { margin-left: 0; }
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metric { border-bottom: 1px solid var(--divider); }
+  .log-r { grid-template-columns: 18px 1fr; }
+  .log-r > :nth-child(n+3) { grid-column: 2; }
+}

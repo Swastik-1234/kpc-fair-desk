@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { CoLogo, Empty, Icon, Kbd, Stage, Tier, Who, useKeys } from "../ds.tsx";
+import { CardThumb, CoLogo, Empty, Icon, Kbd, Stage, Tier, Who, useKeys } from "../ds.tsx";
 import { CATEGORY, ago, downloadCsv, dueLabel, firstName, inr, istToday } from "../lib/format.ts";
 import { askAgent, go, useData, type Account } from "./data.tsx";
 
@@ -118,10 +118,10 @@ export default function Companies() {
               <th className="chk"><input type="checkbox" aria-label="Select all" checked={picked.size > 0 && rows.every((r) => picked.has(r.a.id))} ref={(el) => { if (el) el.indeterminate = picked.size > 0 && !rows.every((r) => picked.has(r.a.id)); }} onChange={(e) => setPicked(e.target.checked ? new Set(rows.map((r) => r.a.id)) : new Set())} /></th>
               {th("name", "Company")}<th>Tier</th><th>Stage</th>{th("value", "Est. value / yr")}<th>Owner</th>{th("next", "Next promise")}{th("last", "Last touch")}<th>Met by</th>
             </tr></thead>
-            <tbody>{rows.map((r) => (
-              <tr key={r.a.id} className={picked.has(r.a.id) ? "sel" : ""} onClick={() => go({ page: "company", id: r.a.id })} tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter") go({ page: "company", id: r.a.id }); if (e.key === "x") { e.preventDefault(); toggle(r.a.id); } }}>
+            <tbody>{rows.map((r, idx) => (
+              <tr key={r.a.id} style={{ ["--i" as string]: idx } as React.CSSProperties} className={picked.has(r.a.id) ? "sel" : ""} onClick={() => go({ page: "company", id: r.a.id })} tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter") go({ page: "company", id: r.a.id }); if (e.key === "x") { e.preventDefault(); toggle(r.a.id); } }}>
                 <td className="chk" onClick={(e) => e.stopPropagation()}><input type="checkbox" aria-label={`Select ${r.a.name}`} checked={picked.has(r.a.id)} onChange={() => toggle(r.a.id)} /></td>
-                <td><div className="cell-co"><CoLogo name={r.a.name} /><div className="grow"><b className="trunc" style={{ display: "block" }}>{r.a.name ?? r.a.companyDomain ?? "Unnamed"}</b><div className="cell-sub trunc">{[r.people.map((p) => p.name).filter(Boolean).join(", ") || "no named person", r.a.city].filter(Boolean).join(" · ")}</div></div></div></td>
+                <td><div className="cell-co"><CardThumb captureId={r.caps.find((c) => c.source === "photo")?.id} name={r.a.name} /><div className="grow"><b className="trunc" style={{ display: "block" }}>{r.a.name ?? r.a.companyDomain ?? "Unnamed"}</b><div className="cell-sub trunc">{[r.people.map((p) => p.name).filter(Boolean).join(", ") || "no named person", r.a.city].filter(Boolean).join(" · ")}</div></div></div></td>
                 <td className="why-cell"><Tier tier={r.a.tier} />{r.a.scoreReasons.length ? <div className="why-pop" role="tooltip"><b style={{ color: "var(--fg)" }}>Why {r.a.tier === "NOT_A_LEAD" ? "not a lead" : r.a.tier?.toLowerCase()}</b>{r.a.scoreReasons.map((x) => { const m = x.match(/^([+-]\d+)\s+(.*)$/); return <div key={x} className={m?.[1]?.startsWith("-") ? "neg" : "pos"}><b>{m?.[1] ?? "·"}</b> {m?.[2] ?? x}</div>; })}</div> : null}</td>
                 <td title={r.because}><Stage stage={r.st} /></td>
                 <td>{r.a.estAnnualInr ? <><span className="mono">{inr(r.a.estAnnualInr.low)}–{inr(r.a.estAnnualInr.high)}</span><div className="valbar"><i style={{ left: `${(r.a.estAnnualInr.low / maxHigh) * 100}%`, width: `${Math.max(3, ((r.a.estAnnualInr.high - r.a.estAnnualInr.low) / maxHigh) * 100)}%` }} /></div></> : <span className="faint">—</span>}</td>
@@ -142,7 +142,7 @@ export default function Companies() {
                 <div className="col-h"><i style={{ background: s.color }} />{s.label}<span className="count">{col.length}</span></div>
                 {col.length === 0 ? <div className="muted small" style={{ padding: "8px 4px" }}>Nothing here</div> : col.map((r) => (
                   <button key={r.a.id} className="lc" onClick={() => go({ page: "company", id: r.a.id })}>
-                    <div className="top"><CoLogo name={r.a.name} /><b className="grow trunc">{r.a.name}</b><Tier tier={r.a.tier} /></div>
+                    <div className="top"><CardThumb captureId={r.caps.find((c) => c.source === "photo")?.id} name={r.a.name} /><b className="grow trunc">{r.a.name}</b><Tier tier={r.a.tier} /></div>
                     <div className="cell-sub trunc">{r.people.map((p) => p.name).filter(Boolean).join(", ") || "no named person"}</div>
                     {r.a.estAnnualInr ? <div className="mono small">{inr(r.a.estAnnualInr.low)}–{inr(r.a.estAnnualInr.high)}/yr</div> : null}
                     <div className="row">{r.a.ownerId ? <Who who={r.a.ownerId} /> : null}<span className={`small ${r.overdue ? "late" : "muted"}`} style={{ marginLeft: "auto" }}>{r.next ? dueLabel(r.next).main : "no date"}</span></div>
