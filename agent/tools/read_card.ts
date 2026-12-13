@@ -37,6 +37,7 @@ export default defineTool({
     const dir = resolve(process.env.EXPO_PHOTOS_DIR ?? "data/runtime/cards");
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, `${staged.captureId}${mediaType === "image/png" ? ".png" : ".jpg"}`), bytes);
-    return { next: `call record_capture for ${staged.captureId} now, even if the rep sent no note (note ""); only after that, ask about anything listed in needsFromRep`, ...staged, reader: backend, scripts: read.scripts, nativeText: read.nativeText, handwriting: read.handwriting, unreadable: read.unreadable };
+    return { next: `call record_capture for ${staged.captureId} now, even if the rep sent no note (note ""); only after that, ask about anything listed in needsFromRep`, ...staged,
+      card: { name: read.name, nameNative: read.nameNative, title: read.title, company: read.company, city: read.city, website: read.website, cardCount: read.cardCount, disagreements }, reader: backend, scripts: read.scripts, nativeText: read.nativeText, handwriting: read.handwriting, unreadable: read.unreadable };
   },
 });

@@ -4,6 +4,8 @@ import { ago, firstName } from "../lib/format.ts";
 import { openRep } from "../lib/nav.ts";
 import { DataProvider, askAgent, go, href, useData, useRoute, type Route } from "./data.tsx";
 import AgentPanel from "./Agent.tsx";
+import { useRef } from "react";
+import { useToast } from "../ds.tsx";
 import Inbox, { inboxItems } from "./Inbox.tsx";
 import Home from "./Home.tsx";
 import Companies from "./Companies.tsx";
@@ -30,6 +32,7 @@ const NAV: { r: Route; label: string; icon: IconName; key: string }[] = [
 function Shell() {
   const route = useRoute();
   const { d, approvals, conn, offline, agentUp } = useData();
+  useLiveFeed();
   const [agentOpen, setAgentOpen] = useState(() => { try { return localStorage.getItem("fd:agent") === "1"; } catch { return false; } });
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme ?? "auto");
   useEffect(() => { try { localStorage.setItem("fd:agent", agentOpen ? "1" : "0"); } catch { /* ignore */ } }, [agentOpen]);
@@ -195,4 +198,27 @@ function SkinPicker() {
     try { if (s) localStorage.setItem("fd:skin", s); else localStorage.removeItem("fd:skin"); } catch { /* ignore */ }
   };
   return <div className="skins" role="group" aria-label="Look">{SKINS.map((s) => <button key={s.id || "base"} className={`skin-b s-${s.id || "base"} ${skin === s.id ? "on" : ""}`} onClick={() => pick(s.id)} title={`${s.label} look`}>{s.label}</button>)}</div>;
+}
+
+/** Real-time desk: what reps do from the field (a card from Telegram, a reply, a send) pops up here. */
+function useLiveFeed() {
+  const { d } = useData();
+  const toast = useToast();
+  const seen = useRef<number | null>(null);
+  useEffect(() => {
+    if (!d) return;
+    const n = d.book.ledger.length;
+    if (seen.current === null) { seen.current = n; return; }
+    const fresh = d.book.ledger.slice(seen.current);
+    seen.current = n;
+    const name = (sub: string) => { const a = d.book.accounts.find((x) => x.id === sub) ?? d.book.accounts.find((x) => x.id === d.book.captures.find((c) => c.id === sub)?.accountId) ?? d.book.accounts.find((x) => x.id === d.book.outbox.find((o) => o.id === sub)?.accountId); return a?.name ?? "a buyer"; };
+    for (const e of fresh.slice(-3)) {
+      const who = firstName(e.actor);
+      if (e.action === "commit_capture") toast(`${who} captured ${name(e.subject)}${/tier (HOT|WARM)/.exec(e.detail)?.[1] ? ` · ${/tier (HOT|WARM)/.exec(e.detail)![1]}` : ""}`);
+      else if (e.action === "reply") toast(`${name(e.subject)} replied (logged by ${who})`);
+      else if (e.action === "send") toast(`${who} sent the message to ${name(e.subject)}`);
+      else if (e.action === "draft" && !/blocked/.test(e.detail)) toast(`New draft to ${name(e.subject)} waiting for approval`);
+      else if (e.action === "integrity_violation") toast(`Blocked an unsafe write: ${e.detail.slice(0, 80)}`, "bad");
+    }
+  }, [d, toast]);
 }

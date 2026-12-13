@@ -26,6 +26,7 @@ const DIST = resolve("web/dist");
 const PHOTOS = resolve(process.env.EXPO_PHOTOS_DIR ?? "data/runtime/cards");
 const FAIR = { name: "Engineering Trade Fair, Pragati Maidan", start: "2026-12-01", end: "2026-12-03", windowDays: 10, stallInr: Number(process.env.STALL_COST_INR ?? 600000) };
 
+const RICH = new Set(["read_card", "record_capture", "log_note", "draft_followup", "log_reply", "book_meeting", "find_slots"]);
 const withTimeout = <T,>(p: Promise<T>, ms: number) => Promise.race([p, new Promise<never>((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
 const clientFor = (rep: string) => new Client({ baseUrl: AGENT, headers: { "x-expo-rep": rep, "x-expo-token": process.env.EXPO_DEMO_TOKEN ?? "dev" } });
 type Ev = { type: string; data?: Record<string, any> };
@@ -264,7 +265,12 @@ createServer(async (req, res) => {
             seen++;
             if (seen > skip) { const tool = String(e.data?.capability?.name ?? "?"); mine.set(String(e.data?.callId), tool); write({ type: "step", tool, callId: e.data?.callId }); }
           }
-          if (e.type === "call.settled" && mine.has(String(e.data?.callId))) write({ type: "stepDone", callId: e.data?.callId, outcome: e.data?.outcome });
+          if (e.type === "call.settled" && mine.has(String(e.data?.callId))) {
+            // Results the UI shows as live cards (what was read, what was decided, what the policy said).
+            const tool = mine.get(String(e.data?.callId));
+            const out = RICH.has(tool ?? "") ? (e.data?.output ?? e.data?.result ?? null) : null;
+            write({ type: "stepDone", callId: e.data?.callId, outcome: e.data?.outcome, tool, output: out });
+          }
         }
         try { await it.return?.(); } catch { /* ignore */ }
       })().catch(() => { /* progress is best effort; the final answer still arrives */ });

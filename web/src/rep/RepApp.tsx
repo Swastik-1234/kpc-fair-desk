@@ -3,6 +3,7 @@ import { api, type ChatResult, type OpenInteraction, type Overview } from "../ap
 import { Avatar, CoLogo, FreeAnswer, Icon, Md, Stage, Tier, ToastHost, useToast } from "../ds.tsx";
 import { REPS, REP_NAME, dueLabel, firstName, istToday, type Rep } from "../lib/format.ts";
 import { openDesk } from "../lib/nav.ts";
+import { MomentView, withResult, type Moment } from "../Moments.tsx";
 
 /*
  * The rep's phone (HubSpot / Pipedrive mobile, Popl / Captello scanning). Bottom tabs:
@@ -11,7 +12,7 @@ import { openDesk } from "../lib/nav.ts";
  */
 
 type Tab = "home" | "scan" | "agent" | "leads";
-type Msg = { kind: "me"; text: string; image?: string; audio?: string } | { kind: "bot"; text: string } | { kind: "ask"; ap: OpenInteraction; done?: string } | { kind: "sys"; text: string };
+type Msg = Moment | { kind: "me"; text: string; image?: string; audio?: string } | { kind: "bot"; text: string } | { kind: "ask"; ap: OpenInteraction; done?: string } | { kind: "sys"; text: string };
 type Step = { callId: string; tool: string; done?: string };
 type Queued = { id: string; rep: Rep; text: string; media?: string; at: string };
 
@@ -61,7 +62,10 @@ function App() {
       after(r, await api.chatLive({ rep: r, sessionId: sessRef.current[r], text, image: media }, (e) => {
         if (e.type === "session") setSessions((S) => ({ ...S, [r]: e.sessionId }));
         if (e.type === "step" && stepLabel(e.tool)) setSteps((L) => [...L, { callId: e.callId, tool: e.tool }]);
-        if (e.type === "stepDone") setSteps((L) => L.map((x) => (x.callId === e.callId ? { ...x, done: e.outcome ?? "completed" } : x)));
+        if (e.type === "stepDone") {
+          setSteps((L) => L.map((x) => (x.callId === e.callId ? { ...x, done: e.outcome ?? "completed" } : x)));
+          if (e.output) setLogs((L) => ({ ...L, [r]: withResult(L[r] ?? [], e.tool, e.output) as Msg[] }));
+        }
       }));
       return true;
     } catch (e) {
@@ -116,7 +120,7 @@ function App() {
       <div className="app-body">
         {tab === "home" ? <Home d={d} rep={rep} ask={ask} reload={load} goScan={() => setTab("scan")} toast={toast} /> : null}
         {tab === "scan" ? <Scan busy={busy} onSend={send} onBatch={async (files) => { const list = [...files].slice(0, 40); for (const f of list) { const img = await shrink(f); push(rep, { kind: "me", text: "", image: img }); enqueue(rep, "(card photo from a batch: read it and record it; ask me only what you must)", img); } push(rep, { kind: "sys", text: `${list.length} card${list.length === 1 ? "" : "s"} queued. They go to the agent one by one; answer its questions as they come.` }); setTab("agent"); }} /> : null}
-        {tab === "agent" ? <Chat log={logs[rep] ?? []} busy={busy} steps={steps} rep={rep} draft={draft} setDraft={setDraft} onSend={(t) => void send(t)} onAnswer={answer} /> : null}
+        {tab === "agent" ? <Chat outbox={d?.book.outbox} log={logs[rep] ?? []} busy={busy} steps={steps} rep={rep} draft={draft} setDraft={setDraft} onSend={(t) => void send(t)} onAnswer={answer} /> : null}
         {tab === "leads" ? <Leads d={d} rep={rep} ask={ask} /> : null}
       </div>
       <nav className="app-nav" aria-label="Sections">
@@ -215,7 +219,7 @@ function Scan({ busy, onSend, onBatch }: { busy: boolean; onSend: (text: string,
 }
 
 /* ------------------------------------------------------------------ Agent chat */
-function Chat({ log, busy, steps, rep, draft, setDraft, onSend, onAnswer }: { log: Msg[]; busy: boolean; steps: Step[]; rep: Rep; draft: string; setDraft: (s: string) => void; onSend: (t: string) => void; onAnswer: (i: number, ap: OpenInteraction, id: string | null, label: string) => void }) {
+function Chat({ outbox, log, busy, steps, rep, draft, setDraft, onSend, onAnswer }: { outbox?: { id: string; body: string; subject?: string; to: string }[]; log: Msg[]; busy: boolean; steps: Step[]; rep: Rep; draft: string; setDraft: (s: string) => void; onSend: (t: string) => void; onAnswer: (i: number, ap: OpenInteraction, id: string | null, label: string) => void }) {
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [log, steps]);
   return (
@@ -226,6 +230,7 @@ function Chat({ log, busy, steps, rep, draft, setDraft, onSend, onAnswer }: { lo
           if (m.kind === "me") return <div key={i} className="am me">{m.image ? <img src={m.image} alt="card" /> : null}{m.audio ? <audio controls src={m.audio} /> : null}{m.text && !/^\((card photo|voice note)/.test(m.text) ? <div>{m.text}</div> : null}</div>;
           if (m.kind === "bot") return <div key={i} className="am bot"><Md text={m.text.trim()} /></div>;
           if (m.kind === "sys") return <div key={i} className="am sys">{m.text}</div>;
+          if (m.kind === "moment") return <MomentView key={i} m={m} outbox={outbox} />;
           const appr = m.ap.kind === "approval" || ["send_followup", "resolve_conflict", "book_meeting"].includes(m.ap.tool);
           const opts = m.ap.options.length ? m.ap.options : appr ? [{ id: "approve", label: "Approve" }, { id: "deny", label: "Decline" }] : [];
           return <div key={i} className={`am-ask ${appr && !m.done ? "appr" : ""}`}><div className="k">{appr ? "Approve to send" : "Question for you"}</div><div className="q">{m.ap.prompt}</div>{m.done ? <div className="muted small"><Icon name="check" size={12} /> {m.done}</div> : opts.length ? <div className="actions">{opts.map((o) => <button key={o.id} disabled={busy} className={`btn sm ${o.id === "approve" ? "primary" : o.id === "deny" ? "danger" : ""}`} onClick={() => onAnswer(i, m.ap, o.id, o.label)}>{o.label}</button>)}</div> : <FreeAnswer disabled={busy} onAnswer={(t) => onAnswer(i, m.ap, null, t)} />}</div>;

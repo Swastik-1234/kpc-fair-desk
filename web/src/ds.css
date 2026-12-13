@@ -837,3 +837,61 @@ table.tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size
 .skin-b.s-midnight { background: linear-gradient(135deg, #0d0e14, #2a2f5a); color: #c7ceff; }
 .skin-b.s-bento { background: linear-gradient(120deg, #e0e7ff, #fce7f3); color: #0f1222; }
 .skin-b.s-signal { background: #0a0a0a; color: #d4ff3a; font-family: var(--mono); }
+
+/* ===================================================================================================
+   Moments: the agent's work, shown as it happens.
+   =================================================================================================== */
+.moment { border: 1px solid var(--border); border-radius: 14px; background: var(--bg); box-shadow: var(--shadow-md); overflow: hidden; animation: fd-in var(--t-slow) var(--ease) both; }
+.moment .mh { display: flex; align-items: center; gap: 7px; padding: 10px 14px; font-weight: 600; font-size: 12.5px; border-bottom: 1px solid var(--divider); background: linear-gradient(90deg, var(--accent-soft), transparent 70%); }
+.moment.blocked .mh { background: linear-gradient(90deg, var(--red-soft), transparent 70%); }
+.cap-grid { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; padding: 14px; align-items: start; }
+@container (max-width: 380px) { .cap-grid { grid-template-columns: 1fr; } }
+.scan { position: relative; padding: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--bg-muted); cursor: zoom-in; aspect-ratio: 4/3; }
+.scan img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.scanline { position: absolute; left: 0; right: 0; height: 36%; top: -40%; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent) 40%, transparent) 70%, var(--accent) 100%); mix-blend-mode: screen; opacity: .9; animation: fd-scan 1.6s var(--ease) 1 forwards; }
+@keyframes fd-scan { 0% { top: -40%; } 100% { top: 110%; opacity: 0; } }
+.mfields { margin: 0; display: grid; gap: 6px; }
+.mf-row { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 8px; align-items: baseline; font-size: 13px; opacity: 0; animation: fd-in 260ms var(--ease) forwards; animation-delay: calc(400ms + var(--i, 0) * 140ms); }
+.mf-row dt { color: var(--fg-muted); font-size: 12px; }
+.mf-row dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; min-width: 0; }
+.mtag { font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: var(--gray-soft); color: var(--gray-text); white-space: nowrap; }
+.mtag.ok { background: var(--green-soft); color: var(--green-text); }
+.mtag.warn { background: var(--amber-soft); color: var(--amber-text); }
+.mtag.info { background: var(--blue-soft); color: var(--blue-text); }
+.mwarn { padding: 0 14px 10px; display: grid; gap: 4px; font-size: 12px; color: var(--amber-text); }
+.decide { border-top: 1px dashed var(--border-strong); padding: 12px 14px 14px; display: grid; gap: 9px; background: var(--bg-subtle); }
+.decide.pending { display: flex; align-items: center; gap: 10px; color: var(--fg-muted); font-size: 12.5px; }
+.dots { display: inline-flex; gap: 3px; } .dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); animation: fd-blink 1s ease-in-out infinite; } .dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+.dh { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--fg-muted); }
+.decide > [style] { opacity: 0; animation: fd-in 300ms var(--ease) forwards; animation-delay: calc(var(--i, 0) * 180ms); }
+.dline { display: flex; gap: 8px; align-items: baseline; font-size: 13px; }
+.dscore { display: grid; gap: 8px; }
+.ds-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ds-pts { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.ds-reasons { display: flex; flex-wrap: wrap; gap: 6px; }
+.ds-r { display: inline-flex; gap: 5px; align-items: center; padding: 3px 8px; border-radius: 6px; font-size: 12px; background: var(--green-soft); color: var(--green-text); opacity: 0; animation: fd-in 260ms var(--ease-spring) forwards; animation-delay: calc(500ms + var(--i, 0) * 120ms); }
+.ds-r.neg { background: var(--red-soft); color: var(--red-text); }
+.dpromises { display: flex; flex-wrap: wrap; gap: 6px; }
+.dp { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 8px; background: var(--accent-soft); color: var(--accent-text); font-size: 12.5px; }
+.dp b { color: var(--fg); font-weight: 600; }
+.dp em { font-style: normal; font-size: 11px; color: var(--amber-text); }
+.dp.amb { background: var(--amber-soft); }
+.dconflict { display: flex; gap: 8px; align-items: baseline; padding: 9px 11px; border-radius: 9px; background: var(--red-soft); color: var(--red-text); font-size: 13px; }
+.dconflict b { color: inherit; }
+.dneeds { display: grid; gap: 4px; font-size: 12.5px; color: var(--fg-2); }
+.mdraft { padding: 12px 14px; display: grid; gap: 4px; border-bottom: 1px solid var(--divider); }
+.mdraft p { margin: 0; white-space: pre-wrap; line-height: 1.6; font-size: 13.5px; }
+.checks { list-style: none; margin: 0; padding: 12px 14px; display: grid; gap: 7px; }
+.checks li { display: flex; gap: 9px; align-items: baseline; font-size: 13px; opacity: 0; animation: fd-in 240ms var(--ease) forwards; animation-delay: calc(200ms + var(--i, 0) * 160ms); }
+.checks li span { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 11px; font-weight: 700; flex: none; transform: translateY(3px); }
+.checks li.ok span { background: var(--green-soft); color: var(--green-text); }
+.checks li.no span { background: var(--red-soft); color: var(--red-text); }
+.draft-m .facts { padding: 0 14px 12px; }
+.approvers { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px 14px 14px; border-top: 1px solid var(--divider); }
+.stage-jump { display: flex; align-items: center; gap: 8px; padding: 12px 14px 4px; flex-wrap: wrap; }
+.reply-m > .small { padding: 4px 14px 14px; }
+.agent-log, .chat { container-type: inline-size; }
+@media (prefers-reduced-motion: reduce) { .mf-row, .decide > [style], .ds-r, .checks li { opacity: 1; animation: none; } .scanline { display: none; } }
+@keyframes fd-reveal { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.mf-row, .decide > [style], .ds-r, .checks li { animation-name: fd-reveal !important; }
+.scan img { object-fit: contain; background: #0b0b0d; }

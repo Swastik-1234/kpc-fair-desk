@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { api, type ChatResult, type OpenInteraction } from "../api.ts";
 import { Avatar, FreeAnswer, Icon, Kbd, Md } from "../ds.tsx";
 import { REPS, firstName, type Rep } from "../lib/format.ts";
-import type { AgentAsk } from "./data.tsx";
+import { useData, type AgentAsk } from "./data.tsx";
+import { MomentView, withResult, type Moment } from "../Moments.tsx";
 
 /*
  * The agent, docked on the right of the desk (Attio's "Ask Attio", HubSpot's Breeze panel).
@@ -12,6 +13,7 @@ import type { AgentAsk } from "./data.tsx";
  */
 
 type Msg =
+  | Moment
   | { kind: "me"; text: string }
   | { kind: "bot"; text: string }
   | { kind: "ask"; ap: OpenInteraction; done?: string }
@@ -30,6 +32,7 @@ const stepLabel = (t: string) => STEP[t] ?? (/^eve__/.test(t) ? "" : `Using the 
 
 export default function AgentPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [rep, setRep] = useState<Rep>("neha");
+  const { d } = useData();
   // Kept for the browser session, so a reload doesn't lose a pending question or approval.
   const [sessions, setSessions] = useState<Partial<Record<Rep, string>>>(() => readSS("fd:agent:sessions", {}));
   const [logs, setLogs] = useState<Partial<Record<Rep, Msg[]>>>(() => readSS("fd:agent:logs", {}));
@@ -60,7 +63,10 @@ export default function AgentPanel({ open, onClose }: { open: boolean; onClose: 
       after(r, await api.chatLive({ rep: r, sessionId: sessRef.current[r], text: t.trim() }, (e) => {
         if (e.type === "session") setSessions((S) => ({ ...S, [r]: e.sessionId }));
         if (e.type === "step" && stepLabel(e.tool)) setSteps((L) => [...L, { callId: e.callId, tool: e.tool }]);
-        if (e.type === "stepDone") setSteps((L) => L.map((x) => (x.callId === e.callId ? { ...x, done: e.outcome ?? "completed" } : x)));
+        if (e.type === "stepDone") {
+          setSteps((L) => L.map((x) => (x.callId === e.callId ? { ...x, done: e.outcome ?? "completed" } : x)));
+          if (e.output) setLogs((L) => ({ ...L, [r]: withResult(L[r] ?? [], e.tool, e.output) as Msg[] }));
+        }
       }));
     } catch (e) { push(r, { kind: "sys", text: `The agent isn't reachable right now (${String((e as Error).message ?? e)}).` }); }
     finally { setBusy(false); setSteps([]); }
@@ -112,6 +118,7 @@ export default function AgentPanel({ open, onClose }: { open: boolean; onClose: 
           if (m.kind === "me") return <div key={i} className="am me">{m.text}</div>;
           if (m.kind === "bot") return <div key={i} className="am bot"><Md text={m.text.trim()} /></div>;
           if (m.kind === "sys") return <div key={i} className="am sys">{m.text}</div>;
+          if (m.kind === "moment") return <MomentView key={i} m={m} outbox={d?.book.outbox} />;
           const appr = m.ap.kind === "approval" || ["send_followup", "resolve_conflict", "book_meeting"].includes(m.ap.tool);
           const opts = m.ap.options.length ? m.ap.options : appr ? [{ id: "approve", label: "Approve" }, { id: "deny", label: "Decline" }] : [];
           return (

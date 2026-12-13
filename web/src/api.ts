@@ -34,7 +34,7 @@ export interface Connections {
   google: { configured: boolean; lastSync: SyncRecord | null; pending: number };
   calendar: { configured: boolean; next: { at: string; accountId: string; account: string | null; onCalendar: boolean } | null; upcoming: number };
 }
-export type LiveEvent = { type: "session"; sessionId: string } | { type: "step"; tool: string; callId: string } | { type: "stepDone"; callId: string; outcome?: string } | { type: "done" };
+export type LiveEvent = { type: "session"; sessionId: string } | { type: "step"; tool: string; callId: string } | { type: "stepDone"; callId: string; outcome?: string; tool?: string; output?: unknown } | { type: "done" };
 export interface ChatResult { sessionId: string; status?: string; reply: string | null; error: string | null; tools: string[]; open: OpenInteraction[] }
 
 async function j<T>(r: Response): Promise<T> { if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error ?? r.statusText); return r.json() as Promise<T>; }
