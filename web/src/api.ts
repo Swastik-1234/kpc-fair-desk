@@ -20,6 +20,7 @@ export interface Overview {
   stages: Record<string, { stage: LeadStage; because: string }>;
   promiseStates: Record<string, PromiseState>;
   draftExpiry: Record<string, string>;
+  promiseDupes: Record<string, string>;
 }
 export type LeadStage = "new" | "attempting" | "connected" | "qualified" | "disqualified";
 export type PromiseState = "overdue" | "today" | "upcoming" | "undated" | "snoozed" | "kept" | "waived" | "cancelled";

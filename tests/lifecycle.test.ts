@@ -120,3 +120,22 @@ test("sync log keeps the last 500 events", () => {
   assert.equal(b.syncLog!.at(-1)!.detail, "n509");
 });
 
+
+test("duplicate promises are flagged across languages by kind, buyer and date, never by wording", async () => {
+  const { possibleDuplicatePromises } = await import("../agent/lib/lifecycle.ts");
+  const b = book();
+  b.commitments.push({ id: "cmt_003", accountId: "acct_001", contactId: "ct_001", promisedBy: "neha", kind: "quote", what: "इम्पेलर कास्टिंग्स का कोट", due: "2026-12-11", dueWindow: null, dueRule: "", sourceSnippet: "", status: "open", createdAt: "2026-12-03T08:00:00Z" });
+  b.commitments.push({ id: "cmt_004", accountId: "acct_001", contactId: "ct_001", promisedBy: "anil", kind: "quote", what: "quote for valves", due: "2026-12-30", dueWindow: null, dueRule: "", sourceSnippet: "", status: "open", createdAt: "2026-12-03T09:00:00Z" });
+  const d = possibleDuplicatePromises(b);
+  assert.equal(d["cmt_003"], "cmt_001"); // Hindi quote due 11 Dec ≈ English quote due 10 Dec
+  assert.equal(d["cmt_004"], undefined);  // a quote due 20 days later is a different promise
+  assert.equal(d["cmt_002"], undefined);  // a call is not a quote
+});
+
+test("a copy of an already-kept promise is flagged too", async () => {
+  const { possibleDuplicatePromises } = await import("../agent/lib/lifecycle.ts");
+  const b = book();
+  b.commitments[0]!.status = "done";
+  b.commitments.push({ id: "cmt_009", accountId: "acct_001", contactId: "ct_001", promisedBy: "anil", kind: "quote", what: "इम्पेलर का कोट", due: "2026-12-11", dueWindow: null, dueRule: "", sourceSnippet: "", status: "open", createdAt: "2026-12-03T08:00:00Z" });
+  assert.equal(possibleDuplicatePromises(b)["cmt_009"], "cmt_001");
+});

@@ -189,3 +189,26 @@ export function funnel(b: Book) {
   for (const a of b.accounts) m[leadStage(b, a.id).stage]++;
   return m;
 }
+
+/**
+ * Possible duplicate promises: the same promise recorded twice (by two reps, or once in Hindi and once in
+ * English). Same account, same kind, both open, due within 3 days of each other (or both undated).
+ * Language-blind on purpose: it compares what the promise IS (kind, buyer, date), not its wording.
+ * Only a flag: a person confirms, and the duplicate is waived with the other as the reason.
+ */
+export function possibleDuplicatePromises(b: Book): Record<string, string> {
+  // An open promise is compared with every other open or already-kept one: a copy of a kept promise is
+  // the worse case (the rep would chase something already done).
+  const out: Record<string, string> = {};
+  const open = b.commitments.filter((c) => c.status === "open");
+  const pool = b.commitments.filter((c) => c.status === "open" || c.status === "done");
+  for (const x of open) for (const y of pool) {
+    if (x.id === y.id || x.accountId !== y.accountId || x.kind !== y.kind || x.kind === "other") continue;
+    const dx = effectiveDue(x), dy = effectiveDue(y);
+    const close = !dx && !dy ? true : dx && dy ? Math.abs(daysBetween(dx, dy)) <= 3 : false;
+    if (!close) continue;
+    // The later-recorded open one points at the earlier (or the kept) one.
+    if (y.status === "done" || y.createdAt <= x.createdAt) { if (!out[x.id] && out[y.id] !== x.id) out[x.id] = y.id; }
+  }
+  return out;
+}

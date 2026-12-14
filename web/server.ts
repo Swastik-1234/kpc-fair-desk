@@ -9,7 +9,7 @@ import { readFileSync, existsSync, statSync, writeFileSync, mkdirSync } from "no
 import { extname, join, resolve } from "node:path";
 import { Client } from "eve/client";
 import { load, tx } from "../agent/lib/store.ts";
-import { recordSyncEvent, rejectDraft, editDraft, keepPromises, waivePromise, snoozePromise, leadStage, promiseState, draftExpiresAt } from "../agent/lib/lifecycle.ts";
+import { possibleDuplicatePromises, recordSyncEvent, rejectDraft, editDraft, keepPromises, waivePromise, snoozePromise, leadStage, promiseState, draftExpiresAt } from "../agent/lib/lifecycle.ts";
 import { log } from "../agent/lib/store.ts";
 import { postFairReport, topLeads } from "../agent/lib/report.ts";
 import { allInvariants } from "../agent/lib/integrity.ts";
@@ -106,6 +106,7 @@ function overview() {
     // Derived state the pages share, computed once here so every page agrees.
     stages: Object.fromEntries(b.accounts.map((a) => [a.id, leadStage(b, a.id)])),
     promiseStates: Object.fromEntries(b.commitments.map((c) => [c.id, promiseState(c, now)])),
+    promiseDupes: possibleDuplicatePromises(b),
     draftExpiry: Object.fromEntries(b.outbox.filter((o) => o.status === "draft").map((o) => [o.id, draftExpiresAt(o)])),
     book: b,
   };

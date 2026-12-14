@@ -53,6 +53,13 @@ export function inboxItems(d: Overview, approvals: OpenInteraction[]): Item[] {
     out.push({ id: `qm:${c.id}`, kind: "review", rank: 3, title: `${c.name ?? "Contact"}: mobile partly hidden`, sub: `asked ${c.capturedBy.map(firstName).join(", ")} · never guessed`, accountId: c.accountId, payload: c });
   for (const a of b.accounts.filter((x) => x.category === "unknown"))
     out.push({ id: `qu:${a.id}`, kind: "review", rank: 3, title: `${a.name ?? a.companyDomain}: buyer, supplier or competitor?`, sub: a.website ? "website researched first" : `asked ${firstName(a.ownerId ?? "neha")}`, accountId: a.id, payload: a });
+  const notDup = readNotDup();
+  for (const [dupId, origId] of Object.entries(d.promiseDupes ?? {})) {
+    if (notDup.includes(dupId)) continue;
+    const dup = b.commitments.find((c) => c.id === dupId), orig = b.commitments.find((c) => c.id === origId);
+    if (!dup || !orig) continue;
+    out.push({ id: `pd:${dupId}`, kind: "review", rank: 3, title: orig.status === "done" ? "Promise already kept, recorded again?" : "Same promise recorded twice?", sub: `${acct.get(dup.accountId)?.name ?? ""} · ${firstName(orig.promisedBy)} and ${firstName(dup.promisedBy)}`, accountId: dup.accountId, payload: { dup, orig } });
+  }
   for (const p of b.proposals.filter((x) => x.status === "open"))
     out.push({ id: `qp:${p.id}`, kind: "duplicate", rank: 3, title: `Same ${p.level}?`, sub: p.evidence.slice(0, 2).join("; "), payload: p, accountId: accountOf(p.targetId)?.id });
   for (const x of d.digest.goingCold) {
@@ -146,6 +153,7 @@ function Detail({ it, register }: { it: Item; register: (f: (k: string) => void)
   };
   useEffect(() => register((k) => {
     if (it.kind === "approval") return apAct.current?.(k);
+    if (it.kind === "review" && it.id.startsWith("pd:")) { const btns = document.querySelectorAll<HTMLButtonElement>(".ix-pane .actions .btn"); if (k === "1") btns[0]?.click(); if (k === "2") btns[1]?.click(); return; }
     if (it.kind === "slipped") { if (k === "1") setMode("keep"); if (k === "2") setMode("waive"); if (k === "h") setMode("snooze"); }
     if (it.kind === "duplicate") { const p = it.payload as Overview["book"]["proposals"][number]; if (k === "3" || k === "1") askAgent({ rep: "neha", text: `Merge proposal ${p.id}: they are the same ${p.level}. Merge them.`, send: true }); if (k === "2") askAgent({ rep: "neha", text: `Merge proposal ${p.id}: different ${p.level}s. Keep them apart.`, send: true }); }
   }));
@@ -195,6 +203,25 @@ function Detail({ it, register }: { it: Item; register: (f: (k: string) => void)
   }
 
   if (it.kind === "duplicate") return <div className="ix-pane"><SamePerson p={it.payload as Overview["book"]["proposals"][number]} /></div>;
+
+  if (it.kind === "review" && it.id.startsWith("pd:")) {
+    const { dup, orig } = it.payload as { dup: Overview["book"]["commitments"][number]; orig: Overview["book"]["commitments"][number] };
+    const same = async () => { try { await api.action({ rep: "neha", kind: "waive", id: dup.id, text: `duplicate of ${orig.id} (${orig.what})` }); toast("Folded into one promise", "ok", () => void api.action({ rep: "neha", kind: "reopen", id: dup.id }).then(refresh)); void refresh(); } catch (e) { toast(String((e as Error).message), "bad"); } };
+    return (
+      <div className="ix-pane">
+        <Header />
+        <div className="muted">Same buyer, same kind of promise, due within 3 days, so it is probably one promise written twice (here in two languages, or by two reps). Code flagged it; you decide.</div>
+        <div className="vs">{[orig, dup].map((c, i) => (
+          <div key={c.id}><div className="row"><Who who={c.promisedBy} /><span className={`badge ${c.status === "done" ? "green" : ""}`} style={{ marginLeft: "auto" }}>{c.status === "done" ? "already kept" : i === 0 ? "recorded first" : "recorded later"}</span></div>
+            <b style={{ fontWeight: 500 }}>{c.what}</b><div className="muted small">{dueLabel(c, today).main} · <i>“{c.sourceSnippet}”</i></div></div>))}
+        </div>
+        <div className="actions">
+          <button className="btn primary" onClick={() => void same()}><Icon name="merge" size={14} />{orig.status === "done" ? "Same promise: already kept, close this copy" : "Same promise: keep the first"}<Kbd>1</Kbd></button>
+          <button className="btn" onClick={() => { writeNotDup([...readNotDup(), dup.id]); toast("Kept as two promises"); void refresh(); }}>Two different promises<Kbd>2</Kbd></button>
+        </div>
+      </div>
+    );
+  }
 
   if (it.kind === "review") {
     const p = it.payload as Record<string, unknown>;
@@ -401,7 +428,9 @@ function Settle({ a }: { a: Overview["book"]["accounts"][number] }) {
   const cc = reps.filter((x) => x !== lead);
   const met = (rep: string) => b.captures.filter((c) => c.accountId === a.id && c.capturedBy === rep).map((c) => c.capturedAt).sort()[0];
   // The buyer hears every promise once, from one person: merged, same-kind duplicates folded, earliest first.
+  const dupes = d!.promiseDupes ?? {};
   const merged = cs.slice().sort((x, y) => (x.due ?? x.dueWindow?.to ?? "9").localeCompare(y.due ?? y.dueWindow?.to ?? "9"))
+    .filter((c) => !(dupes[c.id] && cs.some((o) => o.id === dupes[c.id])))
     .filter((c, i, arr) => arr.findIndex((y) => y.kind === c.kind && y.what.toLowerCase().replace(/[^a-z]/g, "").slice(0, 12) === c.what.toLowerCase().replace(/[^a-z]/g, "").slice(0, 12)) === i);
   return (
     <>
@@ -422,3 +451,6 @@ function Settle({ a }: { a: Overview["book"]["accounts"][number] }) {
     </>
   );
 }
+
+function readNotDup(): string[] { try { return JSON.parse(localStorage.getItem("fd:notdup") ?? "[]") as string[]; } catch { return []; } }
+function writeNotDup(v: string[]) { try { localStorage.setItem("fd:notdup", JSON.stringify(v)); } catch { /* ignore */ } }
