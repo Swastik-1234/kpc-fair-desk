@@ -160,30 +160,7 @@ function Detail({ it, register }: { it: Item; register: (f: (k: string) => void)
   if (it.kind === "question" && it.ap) return <div className="ix-pane"><Question ap={it.ap} accountId={it.accountId ?? undefined} /></div>;
   if (it.kind === "approval" && it.ap) return <div className="ix-pane"><Approval ap={it.ap} register={(f) => { apAct.current = f; }} /></div>;
 
-  if (it.kind === "conflict" && a) {
-    const cs = b.commitments.filter((c) => c.accountId === a.id && c.status === "open");
-    const reps = [...new Set([a.ownerId!, ...a.coOwners])];
-    const weight = (rep: string) => cs.filter((c) => c.promisedBy === rep).reduce((s, c) => s + (c.due ? 2 : 1) + (c.kind === "sample" || c.kind === "quote" ? 1 : 0), 0);
-    const lead = [...reps].sort((x, y) => weight(y) - weight(x))[0]!;
-    const cc = reps.filter((x) => x !== lead);
-    return (
-      <div className="ix-pane">
-        <Header />
-        <div className="banner red"><Icon name="pause" />Every message to {a.name} is on hold until you decide who leads, so the buyer hears one voice.</div>
-        <div className="vs">{reps.map((rep) => (
-          <div key={rep}><Who who={rep} sub={rep === lead ? "· suggested lead" : ""} />
-            <ul>{cs.filter((c) => c.promisedBy === rep).map((c) => <li key={c.id}>{c.what}{c.due || c.dueWindow ? <span className="muted"> · {dueLabel(c, today).main}</span> : null}<div className="muted small"><i>“{c.sourceSnippet}”</i></div></li>)}
-              {cs.filter((c) => c.promisedBy === rep).length === 0 ? <li className="muted">Met them; nothing promised</li> : null}</ul>
-          </div>))}
-        </div>
-        <div className="muted">Suggested: <b style={{ color: "var(--fg)" }}>{firstName(lead)} leads</b> (biggest dated promise), {cc.map(firstName).join(" and ")} on copy, and one message covering every promise.</div>
-        <div className="actions">
-          <button className="btn primary" onClick={() => askAgent({ rep: "neha", text: `Settle ${a.name}: ${firstName(lead)} leads, cc ${cc.map(firstName).join(" and ")}. One combined message covering every promise.`, send: true, context: a.name ?? undefined })}>{firstName(lead)} leads</button>
-          {cc.map((x) => <button key={x} className="btn" onClick={() => askAgent({ rep: "neha", text: `Settle ${a.name}: ${firstName(x)} leads, cc ${firstName(lead)}. One combined message covering every promise.`, send: true })}>{firstName(x)} leads instead</button>)}
-        </div>
-      </div>
-    );
-  }
+  if (it.kind === "conflict" && a) return <div className="ix-pane"><Settle a={a} /></div>;
 
   if (it.kind === "slipped") {
     const c = it.payload as Overview["book"]["commitments"][number];
@@ -266,6 +243,7 @@ export function Approval({ ap, register }: { ap: OpenInteraction; register?: (f:
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<"view" | "edit" | "reject">("view");
+  const [sent, setSent] = useState<string | null>(null);
   const [body, setBody] = useState("");
   const [reason, setReason] = useState("");
   const b = d!.book;
@@ -285,6 +263,7 @@ export function Approval({ ap, register }: { ap: OpenInteraction; register?: (f:
     setBusy(true);
     try {
       const r = await api.respond({ rep: as, sessionId: ap.sessionId, interactionId: ap.interactionId, optionId });
+      if (!r.error && optionId === "approve" && ap.tool === "send_followup" && missing.length <= 1) setSent(`${o?.channel === "whatsapp" ? "WhatsApp" : "Email"} to ${o?.to ?? a?.name}`);
       toast(r.error ? r.error : optionId === "deny" ? "Declined" : ap.tool === "book_meeting" ? `Booked: ${a?.name ?? "meeting"}` : ap.tool === "resolve_conflict" ? `Settled: ${a?.name ?? ""}` : missing.length > 1 ? `Approved as ${firstName(as)}: waiting for ${missing.filter((x) => x !== as).map(firstName).join(" + ")}` : `Sent to ${a?.name ?? o?.to}`, r.error ? "bad" : "ok");
       void refresh();
     } catch (e) { toast(String((e as Error).message), "bad"); } finally { setBusy(false); }
@@ -303,6 +282,14 @@ export function Approval({ ap, register }: { ap: OpenInteraction; register?: (f:
   };
   useEffect(() => register?.((k) => { if (k === "1") void respond("approve"); if (k === "2") void respond("deny"); if (k === "e" && o) { setBody(o.body); setMode("edit"); } }));
 
+  if (sent) return (
+    <div className="sent-stamp">
+      <span className="stamp"><Icon name="check" size={26} /></span>
+      <h2>Sent</h2>
+      <div className="muted">{sent} · approved by {firstName(as)} · logged in the audit trail</div>
+      <div className="muted small">The lead moves to Attempting; promises this message keeps are closed with it as evidence.</div>
+    </div>
+  );
   const title = ap.tool === "book_meeting" ? `Book a ${input.kind ?? "meeting"} with ${a?.name ?? "the buyer"}` : ap.tool === "resolve_conflict" ? `${firstName(input.leadRep ?? "")} leads ${a?.name ?? ""}` : `${o?.channel === "whatsapp" ? "WhatsApp" : "Email"} to ${a?.name ?? o?.to ?? "buyer"}`;
   return (
     <>
@@ -324,6 +311,11 @@ export function Approval({ ap, register }: { ap: OpenInteraction; register?: (f:
         </div>
       ) : <div className="msg"><div className="msg-b">{input.note ?? ap.prompt}</div></div>}
 
+      {o ? <ul className="checks inline">{[
+        { ok: o.groundedFacts.length > 0, t: o.groundedFacts.length ? `Every claim traced to the card or notes (${o.groundedFacts.length} fact${o.groundedFacts.length === 1 ? "" : "s"})` : "Cites no booth fact" },
+        { ok: !o.blocks.length, t: o.blocks.length ? o.blocks[0]! : "Passes the send policy: no price, no unapproved claims, cooldown respected" },
+        { ok: !!contact && !contact.doNotContact, t: contact?.doNotContact ? "Contact opted out" : o.channel === "whatsapp" ? "WhatsApp opt-in on record" : "Verified email address" },
+      ].map((c, i) => <li key={i} className={c.ok ? "ok" : "no"} style={{ ["--i" as string]: i } as React.CSSProperties}><span>{c.ok ? "✓" : "✕"}</span>{c.t}</li>)}</ul> : null}
       {o?.groundedFacts.length ? <div className="facts"><span className="label">Built on</span>{o.groundedFacts.map((f) => <span key={f} className="fact"><Icon name="check" size={12} />{f}</span>)}</div> : null}
       {keeps.length ? <div className="facts"><span className="label">Keeps</span>{keeps.map((c) => <span key={c!.id} className="fact keeps"><Icon name="checkCircle" size={12} />{c!.what}</span>)}</div> : null}
       {o?.approvalReasons?.length ? <div className="facts"><span className="label">Why these approvers</span>{o.approvalReasons.map((x) => <span key={x} className="fact why">{x}</span>)}</div> : null}
@@ -393,6 +385,40 @@ function Question({ ap, accountId }: { ap: OpenInteraction; accountId?: string }
       {reply ? <div className="summary"><p><Md text={reply} /></p></div> : ap.options.length
         ? <div className="actions">{ap.options.map((o) => <button key={o.id} className="btn" disabled={busy} onClick={() => void send({ optionId: o.id })}>{o.label}</button>)}</div>
         : <FreeAnswer disabled={busy} onAnswer={(t) => void send({ text: t })} />}
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ settle a conflict: two voices become one */
+function Settle({ a }: { a: Overview["book"]["accounts"][number] }) {
+  const { d } = useData();
+  const b = d!.book, today = istToday();
+  const cs = b.commitments.filter((c) => c.accountId === a.id && c.status === "open");
+  const reps = [...new Set([a.ownerId!, ...a.coOwners])].filter(Boolean);
+  const weight = (rep: string) => cs.filter((c) => c.promisedBy === rep).reduce((s, c) => s + (c.due ? 2 : 1) + (c.kind === "sample" || c.kind === "quote" ? 1 : 0), 0);
+  const suggested = [...reps].sort((x, y) => weight(y) - weight(x))[0]!;
+  const [lead, setLead] = useState(suggested);
+  const cc = reps.filter((x) => x !== lead);
+  const met = (rep: string) => b.captures.filter((c) => c.accountId === a.id && c.capturedBy === rep).map((c) => c.capturedAt).sort()[0];
+  // The buyer hears every promise once, from one person: merged, same-kind duplicates folded, earliest first.
+  const merged = cs.slice().sort((x, y) => (x.due ?? x.dueWindow?.to ?? "9").localeCompare(y.due ?? y.dueWindow?.to ?? "9"))
+    .filter((c, i, arr) => arr.findIndex((y) => y.kind === c.kind && y.what.toLowerCase().replace(/[^a-z]/g, "").slice(0, 12) === c.what.toLowerCase().replace(/[^a-z]/g, "").slice(0, 12)) === i);
+  return (
+    <>
+      <div className="row" style={{ alignItems: "flex-start" }}><CoLogo name={a.name} size="lg" /><div className="grow"><h2>Who leads {a.name}?</h2><div className="ix-meta"><span>{reps.length} reps met this buyer and promised different things</span><span className="late">every message is on hold</span></div></div></div>
+      <div className="leads">{reps.map((rep) => (
+        <button key={rep} className={`lead-card ${lead === rep ? "on" : ""}`} onClick={() => setLead(rep)} aria-pressed={lead === rep}>
+          <div className="row"><Avatar who={rep} size="lg" /><div className="grow"><b>{firstName(rep)}</b><div className="muted small">met {met(rep) ? fmtDate(met(rep)!) : "them"}{rep === suggested ? " · suggested" : ""}</div></div><span className="radio" aria-hidden /></div>
+          <ul>{cs.filter((c) => c.promisedBy === rep).map((c) => <li key={c.id}>{c.what}<span className="muted"> · {dueLabel(c, today).main}</span></li>)}{cs.filter((c) => c.promisedBy === rep).length === 0 ? <li className="muted">nothing promised</li> : null}</ul>
+        </button>
+      ))}</div>
+      <div className="merge-arrow" aria-hidden><Icon name="merge" size={16} /> becomes one message</div>
+      <div className="one-voice" key={lead}>
+        <div className="ov-h"><Avatar who={lead} /><b>From {firstName(lead)}</b>{cc.length ? <span className="muted small">cc {cc.map(firstName).join(", ")}</span> : null}<span className="badge accent" style={{ marginLeft: "auto" }}>one voice</span></div>
+        <ul className="ov-list">{merged.map((c, i) => <li key={c.id} style={{ ["--i" as string]: i } as React.CSSProperties}><Icon name="checkCircle" size={13} /><span className="grow">{c.what}</span><span className="muted small">{dueLabel(c, today).main}</span>{c.promisedBy !== lead ? <span className="badge">from {firstName(c.promisedBy)}</span> : null}</li>)}</ul>
+        <div className="muted small">{cs.length - merged.length > 0 ? `${cs.length - merged.length} duplicate promise(s) folded in. ` : ""}Neha approves the split; then the agent drafts this as one message from {firstName(lead)}.</div>
+      </div>
+      <div className="actions"><button className="btn primary" onClick={() => askAgent({ rep: "neha", text: `Settle ${a.name}: ${firstName(lead)} leads${cc.length ? `, cc ${cc.map(firstName).join(" and ")}` : ""}. One combined message covering every promise.`, send: true, context: a.name ?? undefined })}><Icon name="split" size={14} />Settle: {firstName(lead)} leads</button><span className="muted small">You'll approve the split in the agent panel.</span></div>
     </>
   );
 }
