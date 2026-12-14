@@ -7,7 +7,9 @@ import { resolve } from "node:path";
 import type { Book } from "../../agent/lib/store.ts";
 
 export type Rep = "neha" | "anil" | "deepak" | "ravi";
-export const as = (rep: Rep) => ({ headers: { "x-expo-rep": rep, "x-expo-token": "dev" } });
+// Sign as the rep with the same demo token the agent expects; a mismatch would silently fall back to the
+// local developer identity, and every message would look like it came from one person.
+export const as = (rep: Rep) => ({ headers: { "x-expo-rep": rep, "x-expo-token": process.env.EXPO_DEMO_TOKEN ?? "dev" } });
 
 export function book(): Book {
   const p = process.env.EXPO_STORE!;
