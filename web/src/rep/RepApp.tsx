@@ -186,7 +186,7 @@ function Scan({ busy, onSend, onBatch }: { busy: boolean; onSend: (text: string,
   const [photo, setPhoto] = useState<string | null>(null);
   const [voice, setVoice] = useState<{ url: string; secs: number; wave: number[] } | null>(null);
   const [note, setNote] = useState("");
-  const cam = useRef<HTMLInputElement>(null), many = useRef<HTMLInputElement>(null), audioFile = useRef<HTMLInputElement>(null);
+  const cam = useRef<HTMLInputElement>(null), many = useRef<HTMLInputElement>(null);
   const rec = useRecorder((v) => setVoice(v));
   const has = photo || voice || note.trim();
   const go = async () => { if (!has) return; const t = note.trim() || (voice ? "(voice note)" : "(card photo)"); const m = photo ? { image: photo } : voice ? { audio: voice.url } : undefined; setPhoto(null); setVoice(null); setNote(""); await onSend(t, m); };
@@ -203,10 +203,16 @@ function Scan({ busy, onSend, onBatch }: { busy: boolean; onSend: (text: string,
           <span className="small">Flat on the table, all four corners in view. The agent reads it twice and never guesses a hidden digit.</span>
           <div className="scan-opts">
             <button className="scan-opt" onClick={() => many.current?.click()}><Icon name="stack" size={20} />Several cards</button>
-            <button className="scan-opt" onClick={() => (rec.err ? audioFile.current?.click() : void rec.start())}><Icon name="mic" size={20} />{rec.err ? "Pick a recording" : "Voice note"}</button>
+            <button className="scan-opt" onClick={() => void rec.start()}><Icon name="mic" size={20} />Voice note</button>
             <button className="scan-opt" onClick={() => document.getElementById("scan-note")?.focus()}><Icon name="note" size={20} />Just a note</button>
           </div>
-          {rec.err ? <span className="small late">{rec.err}. You can attach a recording from your phone instead.</span> : null}
+          {rec.err ? (
+            <div className="mic-blocked" role="alert">
+              <Icon name="mic" size={16} />
+              <div className="grow"><b>Microphone is blocked</b><div className="small">{rec.err}</div></div>
+              <button className="btn sm" onClick={() => void rec.start()}>Try again</button>
+            </div>
+          ) : null}
         </div>
       )}
       {voice ? (
@@ -220,7 +226,6 @@ function Scan({ busy, onSend, onBatch }: { busy: boolean; onSend: (text: string,
       ) : null}
       <input ref={cam} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void shrink(f).then(setPhoto); e.target.value = ""; }} />
       <input ref={many} type="file" accept="image/*" multiple hidden onChange={(e) => { if (e.target.files?.length) void onBatch(e.target.files); e.target.value = ""; }} />
-      <input ref={audioFile} type="file" accept="audio/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void toDataUrl(f).then((url) => setVoice({ url, secs: 0, wave: [] })); e.target.value = ""; }} />
       <div className="stack" style={{ gap: 6 }}>
         <label className="label" htmlFor="scan-note">{voice ? "Anything to add? (optional)" : "Note: product · quantity · next step"}</label>
         <textarea id="scan-note" className="textarea" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder='e.g. "impeller 2k/month, sample by 15th, call Tue". Hindi, Hinglish, Gujarati or Tamil are fine.' />
@@ -351,7 +356,12 @@ function useRecorder(onDone: (v: { url: string; secs: number; wave: number[] }) 
       };
       st.current = { ctx, stream, node, an, chunks, timer, raf: requestAnimationFrame(tick), t0, all };
       setSecs(0); setLevels([]); setOn(true);
-    } catch { setErr(!navigator.mediaDevices ? "The microphone needs a secure page (https)" : "Microphone blocked: allow it in the browser"); }
+    } catch (e) {
+      const name = (e as { name?: string }).name;
+      setErr(!navigator.mediaDevices ? "Open this page over https (or localhost) so the browser allows the microphone."
+        : name === "NotFoundError" ? "No microphone was found on this device."
+        : "Tap the lock or mic icon in the address bar, choose Allow for the microphone, then tap Try again.");
+    }
   };
   useEffect(() => () => { teardown(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return { on, secs, levels, err, start, stop, cancel };
