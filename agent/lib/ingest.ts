@@ -145,7 +145,7 @@ export function commitCapture(b: Book, captureId: string, signalsIn: NoteSignals
   const callPhrase = s.note.match(/\bcall\b[^.;\n]{0,15}?\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b|\bcall\b[^.;\n]{0,15}?\b(kal|tomorrow|parso|parson|next week|agle hafte)\b/i);
   if (callPhrase && !(s.promises ?? []).some((p) => p.kind === "call")) {
     const when = (callPhrase[1] ?? callPhrase[2])!;
-    s.promises = [...(s.promises ?? []), { kind: "call", what: `call ${when}`, datePhrase: when, promisedBy: null, sourceSnippet: callPhrase[0] }];
+    s.promises = [...(s.promises ?? []), { kind: "call", what: `call ${cap.fields.name?.value ?? cap.fields.company?.value ?? "the buyer"}`, datePhrase: when, promisedBy: null, sourceSnippet: callPhrase[0] }];
     qtyNotes.push(`call promise "${callPhrase[0]}" added by code (not in the extracted promises)`);
   }
   cap.note = s.note;

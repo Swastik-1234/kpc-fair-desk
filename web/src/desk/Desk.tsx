@@ -122,7 +122,6 @@ function Shell() {
             </div>
           </div>
           <div className="side-foot">
-            <SkinPicker />
             <a className={`conn ${!tg?.configured ? "" : tg.live ? "ok" : "warn"}`} href={href({ page: "settings", section: "integrations" })} title={tg?.error ?? undefined}><i /><span>Telegram</span><span>{!tg?.configured ? "off" : tg.live ? `${tg.linked.length} linked` : "check"}</span></a>
             <a className={`conn ${!g?.configured ? "" : g.lastSync?.ok === false ? "bad" : "ok"}`} href={href({ page: "settings", section: "integrations" })}><i /><span>Google Sheet</span><span>{!g?.configured ? "off" : g.lastSync ? ago(g.lastSync.at) : "never"}</span></a>
             <a className={`conn ${cal?.configured ? "ok" : ""}`} href={href({ page: "promises" })}><i /><span>Calendar</span><span>{cal?.upcoming ? `${cal.upcoming} booked` : cal?.configured ? "on" : "off"}</span></a>
@@ -188,17 +187,6 @@ function Loading() {
 }
 
 
-/** Pick the desk's look. Each skin restyles every page; the choice is remembered on this browser. */
-const SKINS: { id: string; label: string }[] = [{ id: "", label: "Base" }, { id: "midnight", label: "Midnight" }, { id: "bento", label: "Bento" }, { id: "signal", label: "Signal" }];
-function SkinPicker() {
-  const [skin, setSkin] = useState(() => document.documentElement.dataset.skin ?? "");
-  const pick = (s: string) => {
-    setSkin(s);
-    if (s) document.documentElement.dataset.skin = s; else delete document.documentElement.dataset.skin;
-    try { if (s) localStorage.setItem("fd:skin", s); else localStorage.removeItem("fd:skin"); } catch { /* ignore */ }
-  };
-  return <div className="skins" role="group" aria-label="Look">{SKINS.map((s) => <button key={s.id || "base"} className={`skin-b s-${s.id || "base"} ${skin === s.id ? "on" : ""}`} onClick={() => pick(s.id)} title={`${s.label} look`}>{s.label}</button>)}</div>;
-}
 
 /** Real-time desk: what reps do from the field (a card from Telegram, a reply, a send) pops up here. */
 function useLiveFeed() {

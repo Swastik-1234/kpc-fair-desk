@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { api, type ChatResult, type OpenInteraction, type Overview } from "../api.ts";
 import { Avatar, CoLogo, FreeAnswer, Icon, Md, Stage, Tier, ToastHost, useToast } from "../ds.tsx";
-import { REPS, REP_NAME, dueLabel, firstName, istToday, type Rep } from "../lib/format.ts";
+import { REPS, REP_NAME, firstName, istToday, plusDays, relDays, type Rep } from "../lib/format.ts";
 import { openDesk } from "../lib/nav.ts";
 import { MomentView, withResult, type Moment } from "../Moments.tsx";
 
@@ -108,14 +109,13 @@ function App() {
 
   const toApprove = d ? d.book.outbox.filter((o) => o.status === "draft" && o.approvers.includes(rep) && !o.approvals.some((a) => a.by === rep)).length : 0;
   const pendingAsks = (logs[rep] ?? []).filter((m) => m.kind === "ask" && !m.done).length;
-  const TITLE: Record<Tab, string> = { home: `Hi ${firstName(rep)}`, scan: "Capture", agent: "Agent", leads: "My leads" };
+  const TITLE: Record<Tab, string> = { home: "Today", scan: "Capture", agent: "Agent", leads: "My leads" };
   return (
     <div className="app">
       <header className="app-h">
-        <a href="/#/inbox" className="btn ghost sm" style={{ marginLeft: -8, paddingLeft: 4 }} onClick={(e) => { e.preventDefault(); openDesk(); }} aria-label="Back to the desk" title="Back to the desk"><Icon name="back" size={16} />Desk</a>
-        <Avatar who={rep} size="lg" />
-        <div><h1>{TITLE[tab]}</h1><div className="muted small">{queue.length ? <span style={{ color: "var(--amber-text)", fontWeight: 600 }}>{queue.length} waiting to send{navigator.onLine ? "…" : " · offline"}</span> : busy ? "Agent is working…" : `${REP_NAME[rep]} · KPC`}</div></div>
-        <select aria-label="Signed in as" value={rep} onChange={(e) => setRep(e.target.value as Rep)}>{REPS.map((r) => <option key={r} value={r}>{firstName(r)}</option>)}</select>
+        <ProfileSwitch rep={rep} onPick={setRep} />
+        <div className="grow"><h1>{TITLE[tab]}</h1><div className="app-sub">{queue.length ? <span className="pending"><i />{queue.length} waiting to send{navigator.onLine ? "" : " · offline"}</span> : busy ? <span className="pending"><i />Agent is working</span> : new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short", timeZone: "Asia/Kolkata" })}</div></div>
+        <a href="/#/" className="desk-link" onClick={(e) => { e.preventDefault(); openDesk(); }} title="Back to the desk">Desk<Icon name="chevron" size={14} /></a>
       </header>
       <div className="app-body">
         {tab === "home" ? <Home d={d} rep={rep} ask={ask} reload={load} goScan={() => setTab("scan")} toast={toast} /> : null}
@@ -133,51 +133,102 @@ function App() {
   );
 }
 
-/* ------------------------------------------------------------------ Home (Pipedrive Focus) */
-function Home({ d, rep, ask, reload, goScan, toast }: { d: Overview | null; rep: Rep; ask: (t: string, auto?: boolean) => void; reload: () => Promise<void>; goScan: () => void; toast: ReturnType<typeof useToast> }) {
+/* ------------------------------------------------------------------ Home: a to-do list for the day (Things / Todoist), quiet until something needs attention */
+function Home({ d, rep, ask, reload, toast }: { d: Overview | null; rep: Rep; ask: (t: string, auto?: boolean) => void; reload: () => Promise<void>; goScan: () => void; toast: ReturnType<typeof useToast> }) {
   const [doing, setDoing] = useState<string | null>(null);
   const [ev, setEv] = useState("");
-  if (!d) return <div className="stack"><div className="skel" style={{ height: 70 }} /><div className="skel" style={{ height: 180 }} /></div>;
-  const b = d.book;
-  const mine = b.commitments.filter((c) => c.status === "open" && c.promisedBy === rep).sort((x, y) => (x.due ?? x.dueWindow?.to ?? "9").localeCompare(y.due ?? y.dueWindow?.to ?? "9"));
+  if (!d) return <div className="stack"><div className="skel" style={{ height: 44 }} /><div className="skel" style={{ height: 220 }} /></div>;
+  const b = d.book, today = istToday();
+  const mine = b.commitments.filter((c) => c.promisedBy === rep);
+  const open = mine.filter((c) => c.status === "open").sort((x, y) => (x.due ?? x.dueWindow?.to ?? "9").localeCompare(y.due ?? y.dueWindow?.to ?? "9"));
   const st = (id: string) => d.promiseStates[id];
-  const late = mine.filter((c) => st(c.id) === "overdue"), now = mine.filter((c) => st(c.id) === "today"), next = mine.filter((c) => ["upcoming", "undated"].includes(st(c.id) ?? "")).slice(0, 6);
+  const late = open.filter((c) => st(c.id) === "overdue");
+  const upcoming = open.filter((c) => st(c.id) !== "overdue" && st(c.id) !== "snoozed");
+  const kept = mine.filter((c) => c.status === "done").length;
   const drafts = b.outbox.filter((o) => o.status === "draft" && o.approvers.includes(rep) && !o.approvals.some((a) => a.by === rep));
   const masked = b.contacts.filter((c) => c.capturedBy.includes(rep) && c.maskedPhones.length && !c.mobiles.length);
   const fresh = b.accounts.filter((a) => a.ownerId === rep && a.tier && a.tier !== "NOT_A_LEAD" && d.stages[a.id]?.stage === "new");
   const name = (id: string) => b.accounts.find((a) => a.id === id)?.name ?? id;
-  const keep = async (id: string) => { if (!ev.trim()) return; try { await api.action({ rep, kind: "keep", id, text: ev.trim() }); toast("Marked done", "ok", () => void api.action({ rep, kind: "reopen", id }).then(reload)); setDoing(null); setEv(""); void reload(); } catch (e) { toast(String((e as Error).message), "bad"); } };
-  const Row = ({ c }: { c: (typeof mine)[number] }) => { const dl = dueLabel(c, istToday()); return (
-    <div className="mrow">
-      <div><div className="t">{c.what}</div><div className="s">{name(c.accountId)}</div></div>
-      <div className={`d ${st(c.id) === "overdue" ? "late" : ""}`}>{dl.main}<div className="muted small">{dl.sub}</div></div>
-      <div className="act">{doing === c.id ? <><input className="input" style={{ height: 30 }} autoFocus value={ev} onChange={(e) => setEv(e.target.value)} placeholder="What did you do? e.g. quote emailed" onKeyDown={(e) => e.key === "Enter" && void keep(c.id)} /><button className="btn primary sm" disabled={!ev.trim()} onClick={() => void keep(c.id)}>Save</button></> : <>
-        <button className="btn sm" onClick={() => { setDoing(c.id); setEv(""); }}><Icon name="check" size={13} />Done</button>
-        {st(c.id) === "overdue" ? <button className="btn sm ghost" onClick={() => ask(`"${c.what}" for ${name(c.accountId)} is late. Draft a short note with a new date.`, true)}>Tell the buyer</button> : null}</>}</div>
-    </div>); };
-  const total = b.commitments.filter((c) => c.promisedBy === rep).length, keptN = b.commitments.filter((c) => c.promisedBy === rep && c.status === "done").length;
-  const R = 26, C = 2 * Math.PI * R, P = total ? keptN / total : 0;
+  const keep = async (id: string) => { if (!ev.trim()) return; try { await api.action({ rep, kind: "keep", id, text: ev.trim() }); toast("Done, and noted", "ok", () => void api.action({ rep, kind: "reopen", id }).then(reload)); setDoing(null); setEv(""); void reload(); } catch (e) { toast(String((e as Error).message), "bad"); } };
+  // Upcoming, grouped by day the way a person thinks about it.
+  const dayKey = (c: (typeof open)[number]) => c.due ?? (c.dueWindow ? `w:${c.dueWindow.from}` : "none");
+  const dayLabel = (k: string) => k === "none" ? "No date yet" : k.startsWith("w:") ? "To confirm with the buyer" : k === today ? "Today" : k === plusDays(today, 1) ? "Tomorrow" : new Date(`${k}T00:00:00`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short" });
+  const groups: [string, typeof open][] = [];
+  for (const c of upcoming) { const k = dayKey(c); const g = groups.find((x) => x[0] === k); if (g) g[1].push(c); else groups.push([k, [c]]); }
+  const needs = late.length + drafts.length + masked.length;
+
+  const Task = ({ c }: { c: (typeof open)[number] }) => (
+    <li className={`task ${doing === c.id ? "open" : ""} ${st(c.id) === "overdue" ? "late" : ""}`}>
+      <button className="tick" aria-label={`Mark "${c.what}" done`} onClick={() => { setDoing(doing === c.id ? null : c.id); setEv(""); }} />
+      <div className="task-b">
+        <div className="task-t">{c.what}</div>
+        <div className="task-s">{name(c.accountId)}{st(c.id) === "overdue" ? <span className="late"> · {relDays(c.due ?? c.dueWindow!.to, today)}</span> : null}</div>
+        {doing === c.id ? (
+          <div className="task-done">
+            <input className="input" autoFocus value={ev} onChange={(e) => setEv(e.target.value)} placeholder="What did you do? e.g. emailed the quote" onKeyDown={(e) => { if (e.key === "Enter") void keep(c.id); if (e.key === "Escape") setDoing(null); }} />
+            <button className="btn primary sm" disabled={!ev.trim()} onClick={() => void keep(c.id)}>Done</button>
+          </div>
+        ) : null}
+      </div>
+      <span className="task-k">{KIND_SHORT[c.kind] ?? ""}</span>
+    </li>
+  );
+
   return (
     <>
-      <div className="rep-hero">
-        <div className="ring" style={{ padding: 6 }}><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden><circle cx="32" cy="32" r={R} className="ring-bg" style={{ strokeWidth: 7 }} /><circle cx="32" cy="32" r={R} className="ring-fg" style={{ strokeWidth: 7 }} strokeDasharray={C} strokeDashoffset={C * (1 - P)} transform="rotate(-90 32 32)" /></svg><div className="ring-c" style={{ width: 64, height: 64 }}><b style={{ fontSize: 16 }}>{keptN}</b><span>/{total}</span></div></div>
-        <div><h2>{late.length ? `${late.length} promise${late.length === 1 ? "" : "s"} late` : now.length ? `${now.length} due today` : "You're on top of it"}</h2><p>{keptN} of {total} promises kept · {fresh.length} lead{fresh.length === 1 ? "" : "s"} waiting for a first message</p></div>
+      <div className={`status ${needs ? "attn" : ""}`}>
+        <MiniRing done={kept} total={mine.length} />
+        <div className="grow">
+          <div className="status-t">{needs ? `${needs} thing${needs === 1 ? "" : "s"} need${needs === 1 ? "s" : ""} you` : "Nothing urgent"}</div>
+          <div className="status-s">{kept} of {mine.length} promises kept{fresh.length ? ` · ${fresh.length} new lead${fresh.length === 1 ? "" : "s"} to message` : ""}</div>
+        </div>
       </div>
-      <div className="fstats">
-        <div className={`fstat ${late.length ? "alarm" : ""}`}><b>{late.length}</b><span>overdue</span></div>
-        <div className="fstat"><b>{now.length}</b><span>due today</span></div>
-        <div className="fstat"><b>{drafts.length}</b><span>to approve</span></div>
-        <div className="fstat"><b>{fresh.length}</b><span>not yet messaged</span></div>
-      </div>
-      <button className="btn primary" style={{ height: 44, borderRadius: 10 }} onClick={goScan}><Icon name="camera" size={18} />Scan a card</button>
-      {late.length ? <section><div className="section-h late">Overdue</div><div className="mlist">{late.map((c) => <Row key={c.id} c={c} />)}</div></section> : null}
-      <section><div className="section-h">Today</div>{now.length ? <div className="mlist">{now.map((c) => <Row key={c.id} c={c} />)}</div> : <div className="muted small">Nothing due today.</div>}</section>
-      {drafts.length ? <section><div className="section-h">Waiting for your approval</div><div className="mlist">{drafts.map((o) => <div key={o.id} className="mrow"><div><div className="t">{o.channel === "whatsapp" ? "WhatsApp" : "Email"} to {name(o.accountId)}</div><div className="s trunc">{o.body.slice(0, 80)}…</div></div><button className="btn sm primary" onClick={() => ask(`Show me draft ${o.id} to ${name(o.accountId)} so I can approve it.`, true)}>Review</button></div>)}</div></section> : null}
-      {masked.length ? <section><div className="section-h">The agent needs from you</div><div className="mlist">{masked.map((c) => <div key={c.id} className="mrow"><div><div className="t">{c.name}: mobile hidden</div><div className="s mask">{c.maskedPhones[0]!.replace(/X/gi, "•")}</div></div><button className="btn sm" onClick={() => ask(`${c.name}'s full mobile is `)}>Type it</button></div>)}</div></section> : null}
-      <section><div className="section-h">Coming up</div>{next.length ? <div className="mlist">{next.map((c) => <Row key={c.id} c={c} />)}</div> : <div className="muted small">Nothing else promised.</div>}</section>
-      {fresh.length ? <section><div className="section-h">Not yet messaged</div><div className="mlist">{fresh.map((a) => <div key={a.id} className="mrow"><div><div className="t">{a.name}</div><div className="s"><Tier tier={a.tier} /></div></div><button className="btn sm" onClick={() => ask(`Draft the follow-up to ${a.name}.`, true)}><Icon name="sparkle" size={13} />Draft</button></div>)}</div></section> : null}
-      <div className="muted small">Buyer replied? Tell the agent (“Vikram replied, wants the quote Friday”) and it moves the lead and stops the reminders.</div>
+
+      {late.length ? <section><h3 className="sec late">Overdue</h3><ul className="tasks">{late.map((c) => <Task key={c.id} c={c} />)}</ul></section> : null}
+
+      {drafts.length || masked.length ? (
+        <section><h3 className="sec">Waiting for you</h3><ul className="rows">
+          {drafts.map((o) => <li key={o.id} className="row-i" onClick={() => ask(`Show me draft ${o.id} to ${name(o.accountId)} so I can approve it.`, true)}><Icon name="send" size={15} /><div className="grow"><div className="task-t">Approve message to {name(o.accountId)}</div><div className="task-s trunc">{o.body.slice(0, 70)}…</div></div><Icon name="chevron" size={15} className="faint" /></li>)}
+          {masked.map((c) => <li key={c.id} className="row-i" onClick={() => ask(`${c.name}'s full mobile is `)}><Icon name="phone" size={15} /><div className="grow"><div className="task-t">Confirm {c.name}'s number</div><div className="task-s mask">{c.maskedPhones[0]!.replace(/X/gi, "•")}</div></div><Icon name="chevron" size={15} className="faint" /></li>)}
+        </ul></section>
+      ) : null}
+
+      {groups.length ? groups.map(([k, list]) => <section key={k}><h3 className="sec">{dayLabel(k)}</h3><ul className="tasks">{list.map((c) => <Task key={c.id} c={c} />)}</ul></section>)
+        : !late.length ? <div className="calm"><Icon name="checkCircle" size={22} /><div>No open promises. Scan a card after your next meeting.</div></div> : null}
+
+      {fresh.length ? (
+        <section><h3 className="sec">New leads, no message yet</h3><ul className="rows">
+          {fresh.map((a) => <li key={a.id} className="row-i" onClick={() => ask(`Draft the follow-up to ${a.name}.`, true)}><Tier tier={a.tier} /><div className="grow task-t">{a.name}</div><span className="link-sm">Draft</span></li>)}
+        </ul></section>
+      ) : null}
+
+      <p className="tip"><Icon name="chat" size={13} />Buyer replied? Tell the agent, e.g. “Vikram replied, wants the quote Friday”.</p>
     </>
+  );
+}
+
+const KIND_SHORT: Record<string, string> = { sample: "Sample", quote: "Quote", call: "Call", visit: "Visit", documents: "Docs", meeting: "Meeting" };
+
+function MiniRing({ done, total }: { done: number; total: number }) {
+  const r = 15, c = 2 * Math.PI * r, p = total ? done / total : 0;
+  return <svg className="mini-ring" viewBox="0 0 36 36" width="36" height="36" aria-label={`${done} of ${total} promises kept`}><circle cx="18" cy="18" r={r} className="mr-bg" /><circle cx="18" cy="18" r={r} className="mr-fg" strokeDasharray={c} strokeDashoffset={c * (1 - p)} transform="rotate(-90 18 18)" /></svg>;
+}
+
+/** The avatar is the profile switch: tap it, pick who you are. */
+function ProfileSwitch({ rep, onPick }: { rep: Rep; onPick: (r: Rep) => void }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => { if (!open) return; const k = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [open]);
+  return (
+    <div className="pswitch">
+      <button className="pswitch-b" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} title="Switch person"><Avatar who={rep} size="lg" /><Icon name="chevronDown" size={12} /></button>
+      {open ? createPortal(<button className="pmenu-scrim" aria-label="Close" onClick={() => setOpen(false)} />, document.body) : null}
+      {open ? (
+        <div className="pmenu" role="menu">
+          <div className="pmenu-h">Signed in as</div>
+          {REPS.map((r) => <button key={r} role="menuitemradio" aria-checked={r === rep} className={r === rep ? "on" : ""} onClick={() => { onPick(r); setOpen(false); }}><Avatar who={r} /><span className="grow">{REP_NAME[r]}</span>{r === rep ? <Icon name="check" size={14} /> : null}</button>)}
+        </div>
+      ) : null}
+    </div>
   );
 }
 
