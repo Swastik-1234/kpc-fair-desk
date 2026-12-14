@@ -13,7 +13,7 @@ zip -rq "$OUT" . \
   -x 'data/cards/train/*' \
   -x 'data/cards/test/*.jpg' 'data/cards/test/*.png' 'data/cards/test2/*.jpg' 'data/cards/test2/*.png' \
   -x 'data/cards/test/images/*' 'data/cards/test2/images/*' \
-  -x '.DS_Store' '*/.DS_Store' 'reports/evals/*.log'
+  -x '.DS_Store' '*/.DS_Store' 'reports/evals/*.log' 'data/cards/real/photos/*' 'research_notes/*' 'data/runtime-*.log'
 # .env.example is the one env file that belongs in the zip (names only, no values).
 zip -q "$OUT" .env.example
 # Refuse to ship if a secret slipped in.

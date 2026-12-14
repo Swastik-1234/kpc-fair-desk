@@ -1,5 +1,9 @@
 # Expo Aftermath
 
+> **Live demo:** https://kpc-fair-desk.onrender.com (the rep phone app is at `/rep`)
+> **Code:** https://github.com/Swastik-1234/kpc-fair-desk
+> Free hosting: the first visit may take about 50 s to wake. All people and companies are fictional, and messages are dry-run only.
+
 **An eve agent that turns trade-fair cards, scribbled notes and voice notes into owned, approved, on-time follow-ups.**
 
 The seller is a fictional company, Kathiawar Precision Castings (KPC) of Rajkot: investment and sand castings plus CNC machining. Neha Bansal is the sales head; Anil, Deepak and Ravi are the reps. They come back from a three-day engineering fair with about 300 cards. Every person and company in this project is fictional.
