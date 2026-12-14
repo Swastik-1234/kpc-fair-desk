@@ -184,37 +184,85 @@ function Home({ d, rep, ask, reload, goScan, toast }: { d: Overview | null; rep:
 /* ------------------------------------------------------------------ Scan (HubSpot scanner, Popl/Blinq: capture first, qualify later) */
 function Scan({ busy, onSend, onBatch }: { busy: boolean; onSend: (text: string, media?: { image?: string; audio?: string }) => Promise<void>; onBatch: (f: FileList) => Promise<void> }) {
   const [photo, setPhoto] = useState<string | null>(null);
-  const [voice, setVoice] = useState<string | null>(null);
+  const [voice, setVoice] = useState<{ url: string; secs: number; wave: number[] } | null>(null);
   const [note, setNote] = useState("");
-  const cam = useRef<HTMLInputElement>(null), many = useRef<HTMLInputElement>(null);
+  const cam = useRef<HTMLInputElement>(null), many = useRef<HTMLInputElement>(null), audioFile = useRef<HTMLInputElement>(null);
+  const rec = useRecorder((v) => setVoice(v));
   const has = photo || voice || note.trim();
-  const go = async () => { if (!has) return; const t = note.trim() || (voice ? "(voice note)" : "(card photo)"); const m = photo ? { image: photo } : voice ? { audio: voice } : undefined; setPhoto(null); setVoice(null); setNote(""); await onSend(t, m); };
+  const go = async () => { if (!has) return; const t = note.trim() || (voice ? "(voice note)" : "(card photo)"); const m = photo ? { image: photo } : voice ? { audio: voice.url } : undefined; setPhoto(null); setVoice(null); setNote(""); await onSend(t, m); };
+
+  if (rec.on) return <RecordingSheet secs={rec.secs} levels={rec.levels} onDone={rec.stop} onCancel={rec.cancel} />;
   return (
     <>
-      {!photo && !voice ? (
+      {photo ? (
+        <div className="preview"><img src={photo} alt="Card to send" /><button className="x" aria-label="Remove photo" onClick={() => setPhoto(null)}>×</button></div>
+      ) : voice ? null : (
         <div className="scan-hero">
           <button className="big" onClick={() => cam.current?.click()} aria-label="Photograph a card"><Icon name="camera" size={28} /></button>
           <b style={{ color: "var(--fg)" }}>Photograph the card</b>
           <span className="small">Flat on the table, all four corners in view. The agent reads it twice and never guesses a hidden digit.</span>
           <div className="scan-opts">
             <button className="scan-opt" onClick={() => many.current?.click()}><Icon name="stack" size={20} />Several cards</button>
-            <Recorder onDone={setVoice} />
+            <button className="scan-opt" onClick={() => (rec.err ? audioFile.current?.click() : void rec.start())}><Icon name="mic" size={20} />{rec.err ? "Pick a recording" : "Voice note"}</button>
             <button className="scan-opt" onClick={() => document.getElementById("scan-note")?.focus()}><Icon name="note" size={20} />Just a note</button>
           </div>
+          {rec.err ? <span className="small late">{rec.err}. You can attach a recording from your phone instead.</span> : null}
         </div>
-      ) : (
-        <div className="preview">{photo ? <img src={photo} alt="Card to send" /> : null}{voice ? <div style={{ padding: 12 }}><audio controls src={voice} /></div> : null}<button className="x" aria-label="Remove" onClick={() => { setPhoto(null); setVoice(null); }}>×</button></div>
       )}
+      {voice ? (
+        <div className="voice-chip">
+          <VoicePlayer url={voice.url} secs={voice.secs} wave={voice.wave} />
+          <div className="vc-actions">
+            <button className="btn sm" onClick={() => { setVoice(null); void rec.start(); }}><Icon name="mic" size={13} />Re-record</button>
+            <button className="btn sm ghost" onClick={() => setVoice(null)}>Remove</button>
+          </div>
+        </div>
+      ) : null}
       <input ref={cam} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void shrink(f).then(setPhoto); e.target.value = ""; }} />
       <input ref={many} type="file" accept="image/*" multiple hidden onChange={(e) => { if (e.target.files?.length) void onBatch(e.target.files); e.target.value = ""; }} />
+      <input ref={audioFile} type="file" accept="audio/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void toDataUrl(f).then((url) => setVoice({ url, secs: 0, wave: [] })); e.target.value = ""; }} />
       <div className="stack" style={{ gap: 6 }}>
-        <label className="label" htmlFor="scan-note">Note: product · quantity · next step</label>
+        <label className="label" htmlFor="scan-note">{voice ? "Anything to add? (optional)" : "Note: product · quantity · next step"}</label>
         <textarea id="scan-note" className="textarea" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder='e.g. "impeller 2k/month, sample by 15th, call Tue". Hindi, Hinglish, Gujarati or Tamil are fine.' />
-        <div className="row wrap">{["Hot, wants a quote", "Send catalogue", "Call next week", "Plant visit"].map((s) => <button key={s} className="chip" onClick={() => setNote((n) => (n ? `${n}, ${s.toLowerCase()}` : s))}>{s}</button>)}</div>
+        <div className="row wrap">{["Hot, wants a quote", "Send catalogue", "Call next week", "Plant visit"].map((x) => <button key={x} className="chip" onClick={() => setNote((n) => (n ? `${n}, ${x.toLowerCase()}` : x))}>{x}</button>)}</div>
       </div>
       <button className="btn primary" style={{ height: 44, borderRadius: 10 }} disabled={!has || busy} onClick={() => void go()}><Icon name="send" size={16} />Send to the agent</button>
       <div className="muted small">No signal in the hall? Send anyway: it waits on this phone and goes out by itself.</div>
     </>
+  );
+}
+
+/** Full-width recording view: pulsing mic, live waveform from the real input level, big timer, Done / Cancel. */
+function RecordingSheet({ secs, levels, onDone, onCancel }: { secs: number; levels: number[]; onDone: () => void; onCancel: () => void }) {
+  const t = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
+  return (
+    <div className="rec-sheet" role="dialog" aria-label="Recording a voice note">
+      <div className="rec-top"><span className="rec-dot" />Recording<span className="muted small">· max 2:00</span></div>
+      <div className="rec-mic"><span className="rec-pulse" style={{ transform: `scale(${1 + (levels.at(-1) ?? 0) * 0.6})` }} /><span className="rec-core"><Icon name="mic" size={30} /></span></div>
+      <div className="rec-time" aria-live="polite">{t}</div>
+      <div className="wave live" aria-hidden>{levels.map((l, i) => <i key={i} style={{ height: `${Math.max(6, l * 100)}%` }} />)}</div>
+      <div className="rec-hint">Say who it was, what they want, how many, and what you promised. Hindi, Hinglish, Gujarati or Tamil are fine.</div>
+      <div className="rec-actions">
+        <button className="btn rec-cancel" onClick={onCancel}><Icon name="x" size={16} />Cancel</button>
+        <button className="btn rec-done" onClick={onDone}><Icon name="check" size={18} />Done</button>
+      </div>
+    </div>
+  );
+}
+
+/** The recorded note: play / pause, a waveform that fills as it plays, duration. */
+function VoicePlayer({ url, secs, wave }: { url: string; secs: number; wave: number[] }) {
+  const a = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [p, setP] = useState(0);
+  const bars = wave.length ? wave : Array.from({ length: 40 }, (_, i) => 0.3 + 0.5 * Math.abs(Math.sin(i * 1.7)));
+  return (
+    <div className="vplayer">
+      <button className="vp-btn" onClick={() => { const el = a.current!; if (el.paused) void el.play(); else el.pause(); }} aria-label={playing ? "Pause" : "Play"}><Icon name={playing ? "pause" : "play"} size={16} /></button>
+      <div className="wave still" aria-hidden>{bars.map((l, i) => <i key={i} className={i / bars.length <= p ? "on" : ""} style={{ height: `${Math.max(10, l * 100)}%` }} />)}</div>
+      <span className="mono small">{secs ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}` : "voice"}</span>
+      <audio ref={a} src={url} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); setP(0); }} onTimeUpdate={(e) => { const el = e.currentTarget; setP(el.duration ? el.currentTime / el.duration : 0); }} hidden />
+    </div>
   );
 }
 
@@ -263,38 +311,50 @@ function Leads({ d, rep, ask }: { d: Overview | null; rep: Rep; ask: (t: string,
   ))}</div>;
 }
 
-/* ------------------------------------------------------------------ voice: tap to start, tap to stop (16 kHz WAV) */
-function Recorder({ onDone }: { onDone: (dataUrl: string) => void }) {
-  const [rec, setRec] = useState(false);
+/* ------------------------------------------------------------------ voice: record 16 kHz WAV (the format Sarvam handled best), with live levels */
+function useRecorder(onDone: (v: { url: string; secs: number; wave: number[] }) => void) {
+  const [on, setOn] = useState(false);
   const [secs, setSecs] = useState(0);
+  const [levels, setLevels] = useState<number[]>([]);
   const [err, setErr] = useState<string | null>(null);
-  const file = useRef<HTMLInputElement>(null);
-  const st = useRef<{ ctx: AudioContext; stream: MediaStream; node: ScriptProcessorNode; chunks: Float32Array[]; timer: number } | null>(null);
+  const st = useRef<{ ctx: AudioContext; stream: MediaStream; node: ScriptProcessorNode; an: AnalyserNode; chunks: Float32Array[]; timer: number; raf: number; t0: number; all: number[] } | null>(null);
+  const teardown = () => { const s = st.current; if (!s) return null; window.clearInterval(s.timer); cancelAnimationFrame(s.raf); s.node.disconnect(); s.stream.getTracks().forEach((t) => t.stop()); void s.ctx.close(); st.current = null; setOn(false); return s; };
   const stop = () => {
-    const s = st.current; if (!s) return;
-    window.clearInterval(s.timer); s.node.disconnect(); s.stream.getTracks().forEach((t) => t.stop());
-    const wav = encodeWav(s.chunks, s.ctx.sampleRate, 16000); void s.ctx.close(); st.current = null; setRec(false);
-    if (wav.size > 8000) void toDataUrl(wav).then(onDone);
+    const s = teardown(); if (!s) return;
+    const wav = encodeWav(s.chunks, s.ctx.sampleRate, 16000);
+    const n = 40, step = Math.max(1, Math.floor(s.all.length / n));
+    const wave = Array.from({ length: n }, (_, i) => Math.max(...s.all.slice(i * step, (i + 1) * step), 0.05));
+    if (wav.size > 8000) void toDataUrl(wav).then((url) => onDone({ url, secs: Math.round((Date.now() - s.t0) / 1000), wave }));
   };
+  const cancel = () => { teardown(); setLevels([]); };
   const start = async () => {
     setErr(null);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
-      const ctx = new AudioContext(); const src = ctx.createMediaStreamSource(stream); const node = ctx.createScriptProcessor(4096, 1, 1); const chunks: Float32Array[] = [];
+      const ctx = new AudioContext(); const src = ctx.createMediaStreamSource(stream);
+      const node = ctx.createScriptProcessor(4096, 1, 1); const an = ctx.createAnalyser(); an.fftSize = 512;
+      const chunks: Float32Array[] = []; const all: number[] = [];
       node.onaudioprocess = (e) => chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
-      src.connect(node); node.connect(ctx.destination);
-      const t0 = Date.now(); const timer = window.setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); setSecs(s); if (s >= 120) stop(); }, 250);
-      st.current = { ctx, stream, node, chunks, timer }; setSecs(0); setRec(true);
-    } catch { setErr(!navigator.mediaDevices ? "The mic needs https" : "Mic blocked"); }
+      src.connect(an); src.connect(node); node.connect(ctx.destination);
+      const t0 = Date.now();
+      const timer = window.setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); setSecs(s); if (s >= 120) stop(); }, 250);
+      const buf = new Uint8Array(an.fftSize); let last = 0;
+      const tick = (t: number) => {
+        if (!st.current) return;
+        if (t - last > 70) {
+          last = t; an.getByteTimeDomainData(buf);
+          let peak = 0; for (const v of buf) peak = Math.max(peak, Math.abs(v - 128) / 128);
+          const lvl = Math.min(1, peak * 2.2); all.push(lvl);
+          setLevels((L) => [...L.slice(-47), lvl]);
+        }
+        st.current.raf = requestAnimationFrame(tick);
+      };
+      st.current = { ctx, stream, node, an, chunks, timer, raf: requestAnimationFrame(tick), t0, all };
+      setSecs(0); setLevels([]); setOn(true);
+    } catch { setErr(!navigator.mediaDevices ? "The microphone needs a secure page (https)" : "Microphone blocked: allow it in the browser"); }
   };
-  return (
-    <>
-      <button className={`scan-opt ${rec ? "rec" : ""}`} onClick={() => (err ? file.current?.click() : rec ? stop() : void start())} aria-pressed={rec}>
-        <Icon name={rec ? "pause" : "mic"} size={20} />{rec ? `Stop · ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}` : err ? `${err}: pick a file` : "Voice note"}
-      </button>
-      <input ref={file} type="file" accept="audio/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) { setErr(null); void toDataUrl(f).then(onDone); } e.target.value = ""; }} />
-    </>
-  );
+  useEffect(() => () => { teardown(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return { on, secs, levels, err, start, stop, cancel };
 }
 
 function encodeWav(chunks: Float32Array[], inRate: number, outRate: number): Blob {

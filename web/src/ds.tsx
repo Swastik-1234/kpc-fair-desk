@@ -47,6 +47,7 @@ const P: Record<string, string> = {
   plus: "M12 5v14M5 12h14",
   dots: "M5 12h.01M12 12h.01M19 12h.01",
   pause: "M8 5v14M16 5v14",
+  play: "M8 5.5v13l10.5-6.5z",
   globe: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z",
 };
 export type IconName = keyof typeof P;
