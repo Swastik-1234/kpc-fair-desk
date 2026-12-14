@@ -949,3 +949,10 @@ table.tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size
 .mic-blocked { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; padding: 10px 12px; border-radius: 12px; background: var(--red-soft); color: var(--red-text); animation: fd-reveal var(--t) var(--ease) both; }
 .mic-blocked b { color: var(--fg); font-weight: 600; }
 .mic-blocked .small { color: var(--fg-2); margin-top: 2px; }
+/* Buttons with their own colours must win over a skin's generic .btn styling (higher specificity). */
+.rec-actions .btn.rec-done { background: var(--green); border-color: var(--green); color: #04130b; font-weight: 600; box-shadow: 0 8px 22px -10px var(--green); }
+.rec-actions .btn.rec-done:hover { filter: brightness(1.06); }
+.rec-actions .btn.rec-cancel { background: transparent; border-color: var(--border-strong); color: var(--fg); }
+.actions .btn.danger.solid, .subform .btn.danger.solid { background: var(--red); border-color: var(--red); color: #fff; }
+.bulkbar .btn.sm { background: transparent; color: inherit; border-color: rgba(127,127,127,.4); }
+.toasts .toast button { color: inherit; }
