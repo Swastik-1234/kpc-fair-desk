@@ -210,9 +210,9 @@ createServer(async (req, res) => {
   if (url.pathname === "/visits") return visitsPage(req, res, url);
   try {
     if (req.method === "POST" && url.pathname === "/api/visit") {
-      const { kind, what } = await body(req) as { kind?: string; what?: string };
-      const v = track(req, res, kind === "view" ? "view" : "open", String(what ?? ""));
-      if (kind !== "view") track(req, res, "view", String(what ?? ""), v);
+      const { kind, what, tz } = await body(req) as { kind?: string; what?: string; tz?: string };
+      const v = track(req, res, kind === "view" ? "view" : "open", String(what ?? ""), undefined, tz);
+      if (kind !== "view") track(req, res, "view", String(what ?? ""), v, tz);
       res.writeHead(204); return res.end();
     }
     if (req.method === "GET" && url.pathname === "/api/overview") return json(res, 200, overview());

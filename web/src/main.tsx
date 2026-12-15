@@ -32,7 +32,7 @@ function screen() {
   const h = location.hash.replace(/^#\/?/, "").split(/[/?]/)[0] || "home";
   return h.charAt(0).toUpperCase() + h.slice(1);
 }
-const beacon = (kind: string, what: string) => { try { void fetch("/api/visit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind, what }), keepalive: true }); } catch { /* never break the app */ } };
+const beacon = (kind: string, what: string) => { try { void fetch("/api/visit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind, what, tz: (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return undefined; } })() }), keepalive: true }); } catch { /* never break the app */ } };
 let lastScreen = screen();
 beacon("open", lastScreen);
 const onScreen = () => { const s = screen(); if (s !== lastScreen) { lastScreen = s; beacon("view", s); } };

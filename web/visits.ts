@@ -8,12 +8,18 @@ import { createHash, randomBytes } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
-type Visit = { at: string; v: string; kind: string; what: string; device: string; net: string };
+type Visit = { at: string; v: string; kind: string; what: string; device: string; net: string; place?: string };
 const FILE = resolve(process.env.VISITS_FILE ?? "data/runtime/visits.jsonl");
 const KEY = process.env.VISITS_KEY || process.env.EXPO_DEMO_TOKEN || "dev";
 const visits: Visit[] = [];
 try { if (existsSync(FILE)) for (const l of readFileSync(FILE, "utf8").split("\n")) if (l.trim()) visits.push(JSON.parse(l)); } catch { /* start fresh */ }
 
+/** Rough place, with no outside lookup: the country the host's edge reports (if it does) and the browser's timezone. */
+function place(req: IncomingMessage, tz?: string) {
+  const c = String(req.headers["cf-ipcountry"] ?? req.headers["x-vercel-ip-country"] ?? req.headers["x-country-code"] ?? "").toUpperCase();
+  const zone = tz && /^[A-Za-z_]+(\/[A-Za-z_+-]+){0,2}$/.test(tz) ? tz.replace(/_/g, " ") : "";
+  return [c && c !== "XX" ? c : "", zone].filter(Boolean).join(" · ") || undefined;
+}
 const cookie = (req: IncomingMessage, name: string) => String(req.headers.cookie ?? "").split(/;\s*/).find((c) => c.startsWith(`${name}=`))?.slice(name.length + 1);
 
 function device(ua: string) {
@@ -23,7 +29,7 @@ function device(ua: string) {
 }
 
 /** Record one event for this browser. Sets the visitor cookie when it is missing; returns the visitor id. */
-export function track(req: IncomingMessage, res: ServerResponse | null, kind: string, what: string, known?: string) {
+export function track(req: IncomingMessage, res: ServerResponse | null, kind: string, what: string, known?: string, tz?: string) {
   const ua = String(req.headers["user-agent"] ?? "");
   if (/bot|crawl|spider|preview|headless|monitor/i.test(ua) || cookie(req, "fd_me") === "1") return undefined;
   let v = known ?? cookie(req, "fd_v");
@@ -32,13 +38,14 @@ export function track(req: IncomingMessage, res: ServerResponse | null, kind: st
     res?.setHeader("set-cookie", `fd_v=${v}; Path=/; Max-Age=31536000; SameSite=Lax`);
   }
   const ip = String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress ?? "").split(",")[0]!.trim();
-  const e: Visit = { at: new Date().toISOString(), v, kind, what: what.slice(0, 120), device: device(ua), net: createHash("sha256").update(`fd:${ip}`).digest("hex").slice(0, 6) };
+  const e: Visit = { at: new Date().toISOString(), v, kind, what: what.slice(0, 120), device: device(ua), net: createHash("sha256").update(`fd:${ip}`).digest("hex").slice(0, 6), place: place(req, tz) };
   visits.push(e); if (visits.length > 5000) visits.splice(0, visits.length - 5000);
   try { mkdirSync(dirname(FILE), { recursive: true }); appendFileSync(FILE, JSON.stringify(e) + "\n"); } catch { /* memory and the log still have it */ }
   console.log(`VISIT ${e.at} visitor=${v} ${kind} "${e.what}" ${e.device} net=${e.net}`);
   return v;
 }
 
+const lastPlace = (es: Visit[]) => [...es].reverse().find((e) => e.place)?.place;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const ist = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
@@ -70,9 +77,9 @@ export function visitsPage(req: IncomingMessage, res: ServerResponse, url: URL) 
   const rows = people.map(([v, es]) => {
     const did = es.filter((e) => e.kind !== "open" && e.kind !== "view");
     const seen = [...new Set(es.filter((e) => e.kind === "view").map((e) => e.what))];
-    return `<tr><td><b class=mono>#${v}</b><div class=sub>${esc(es[0]!.device)}</div></td><td>${ist(es[0]!.at)}</td><td>${ist(es.at(-1)!.at)}${Date.parse(es.at(-1)!.at) > Date.now() - 5 * 6e4 ? ' <span class=live>now</span>' : ""}</td><td>${es.filter((e) => e.kind === "open").length}</td><td>${seen.map((s) => `<span class=tag>${esc(s)}</span>`).join("") || "<span class=sub>—</span>"}</td><td>${did.length ? did.slice(-6).map((e) => `<div>${esc(e.kind)}: ${esc(e.what)}</div>`).join("") : '<span class=sub>only looked</span>'}</td></tr>`;
+    return `<tr><td><b class=mono>#${v}</b><div class=sub>${esc(es[0]!.device)}</div>${lastPlace(es) ? `<div class=sub>📍 ${esc(lastPlace(es)!)}</div>` : ""}</td><td>${ist(es[0]!.at)}</td><td>${ist(es.at(-1)!.at)}${Date.parse(es.at(-1)!.at) > Date.now() - 5 * 6e4 ? ' <span class=live>now</span>' : ""}</td><td>${es.filter((e) => e.kind === "open").length}</td><td>${seen.map((s) => `<span class=tag>${esc(s)}</span>`).join("") || "<span class=sub>—</span>"}</td><td>${did.length ? did.slice(-6).map((e) => `<div>${esc(e.kind)}: ${esc(e.what)}</div>`).join("") : '<span class=sub>only looked</span>'}</td></tr>`;
   }).join("");
-  const feed = visits.slice(-80).reverse().map((e) => `<tr><td class=sub>${ist(e.at)}</td><td class=mono>#${e.v}</td><td>${esc(e.kind)}</td><td>${esc(e.what)}</td></tr>`).join("");
+  const feed = visits.slice(-80).reverse().map((e) => `<tr><td class=sub>${ist(e.at)}</td><td class=mono>#${e.v}</td><td>${esc(e.kind)}</td><td>${esc(e.what)}</td><td class=sub>${esc(e.place ?? "")}</td></tr>`).join("");
   res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
   res.end(`<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex><meta http-equiv=refresh content=60><title>Visitors · KPC Fair Desk</title>
 <style>body{font:14px/1.45 Inter,system-ui,sans-serif;margin:0;padding:24px 16px;background:#fafafa;color:#18181b}main{max-width:1000px;margin:auto}h1{font-size:20px;margin:0 0 4px}.sub{color:#71717a;font-size:12px}.kpis{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.k{background:#fff;border:1px solid #e4e4e7;border-radius:10px;padding:10px 14px;min-width:120px}.k b{display:block;font-size:22px}table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e4e4e7;border-radius:10px;overflow:hidden;margin-bottom:20px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #f0f0f2;vertical-align:top}th{font-size:12px;color:#71717a;font-weight:500;background:#fafafa}.mono{font-family:ui-monospace,monospace}.tag{display:inline-block;background:#eef2ff;color:#3b5bdb;border-radius:6px;padding:1px 6px;margin:0 4px 4px 0;font-size:12px}.live{background:#dcfce7;color:#15803d;border-radius:6px;padding:1px 6px;font-size:11px}a{color:#3b5bdb}.wrap{overflow-x:auto}</style>
