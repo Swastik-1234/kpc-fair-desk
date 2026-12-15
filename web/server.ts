@@ -15,6 +15,7 @@ import { postFairReport, topLeads } from "../agent/lib/report.ts";
 import { allInvariants } from "../agent/lib/integrity.ts";
 import { digest } from "../agent/lib/views.ts";
 import { TEAM } from "../agent/lib/team.ts";
+import { track, visitsPage } from "./visits.ts";
 import { bridge, bridgeConfigured, lastSync, recordSync, sheetRows } from "../agent/lib/google_bridge.ts";
 
 const AGENT = process.env.EXPO_AGENT_URL ?? "http://127.0.0.1:2000";
@@ -206,7 +207,14 @@ createServer(async (req, res) => {
     if (got !== DESK_PASSWORD) { res.writeHead(401, { "www-authenticate": 'Basic realm="KPC Fair Desk demo (any username)"' }); return res.end("Password required"); }
   }
   if (url.pathname === "/healthz") { res.writeHead(200); return res.end("ok"); }
+  if (url.pathname === "/visits") return visitsPage(req, res, url);
   try {
+    if (req.method === "POST" && url.pathname === "/api/visit") {
+      const { kind, what } = await body(req) as { kind?: string; what?: string };
+      const v = track(req, res, kind === "view" ? "view" : "open", String(what ?? ""));
+      if (kind !== "view") track(req, res, "view", String(what ?? ""), v);
+      res.writeHead(204); return res.end();
+    }
     if (req.method === "GET" && url.pathname === "/api/overview") return json(res, 200, overview());
     if (req.method === "GET" && url.pathname === "/api/approvals") return json(res, 200, { open: await openApprovals() });
     if (req.method === "GET" && url.pathname === "/api/connections") return json(res, 200, await connections());
@@ -227,6 +235,7 @@ createServer(async (req, res) => {
     }
     if (req.method === "POST" && url.pathname === "/api/chat") {
       const { rep, sessionId, text, image } = await body(req) as { rep: string; sessionId?: string; text?: string; image?: string };
+      track(req, res, image?.startsWith("data:audio") ? "voice note" : image ? "card photo" : "chat", `as ${rep}${text ? `: ${text}` : ""}`);
       const client = clientFor(rep);
       const message = image
         ? [{ type: "text" as const, text: text || "(card photo)" }, { type: "file" as const, mediaType: image.slice(5, image.indexOf(";")), filename: image.startsWith("data:audio") ? `voice-${Date.now()}.wav` : `card-${Date.now()}-${Math.random().toString(36).slice(2, 6)}.jpg`, data: image }]
@@ -283,6 +292,7 @@ createServer(async (req, res) => {
     }
     if (req.method === "POST" && url.pathname === "/api/action") {
       const a = await body(req) as { rep: string; kind: string; id: string; text?: string; subject?: string; until?: string; sessionId?: string; interactionId?: string };
+      track(req, res, "action", `${a.kind} ${a.id} as ${a.rep}`);
       try {
         const r = deskAction(a);
         // A rejection with a reason also settles the agent's pending approval card, so nothing can send it later.
@@ -294,6 +304,7 @@ createServer(async (req, res) => {
     }
     if (req.method === "POST" && url.pathname === "/api/respond") {
       const { rep, sessionId, interactionId, optionId, text } = await body(req) as { rep: string; sessionId: string; interactionId: string; optionId?: string; text?: string };
+      track(req, res, "answered", `${optionId ?? "text answer"} as ${rep}`);
       const answer = optionId ? { interactionId, optionId } : { interactionId, text: text ?? "" };
       const delivery = await clientFor(rep).sessions.attach(sessionId).respond([answer as never]);
       const result = (await delivery.result()) as { status?: string; reply?: string; error?: { message?: string } };

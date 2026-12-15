@@ -26,6 +26,18 @@ addEventListener("pointermove", (e) => {
 
 import { isRepPath } from "./lib/nav.ts";
 
+// Visitor log for the owner (/visits): one "open" per page load, one "view" per screen. No personal data.
+function screen() {
+  if (isRepPath()) return "Rep app";
+  const h = location.hash.replace(/^#\/?/, "").split(/[/?]/)[0] || "home";
+  return h.charAt(0).toUpperCase() + h.slice(1);
+}
+const beacon = (kind: string, what: string) => { try { void fetch("/api/visit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind, what }), keepalive: true }); } catch { /* never break the app */ } };
+let lastScreen = screen();
+beacon("open", lastScreen);
+const onScreen = () => { const s = screen(); if (s !== lastScreen) { lastScreen = s; beacon("view", s); } };
+addEventListener("hashchange", onScreen); addEventListener("popstate", onScreen); addEventListener("fd:path", onScreen);
+
 /** Both surfaces stay mounted once opened, so switching is instant and keeps your place. */
 function Root() {
   const [rep, setRep] = useState(isRepPath);

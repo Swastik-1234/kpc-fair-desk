@@ -16,6 +16,13 @@ import Promises from "./Promises.tsx";
 import Reports from "./Reports.tsx";
 import Settings from "./Settings.tsx";
 
+/** The owner's visitor log: asks for the key once (EXPO_DEMO_TOKEN), keeps it in this browser only. */
+function openVisitors() {
+  let k = ""; try { k = localStorage.getItem("fd:visits-key") ?? ""; } catch { /* storage blocked */ }
+  if (!k) { k = (prompt("Visitors page key (the EXPO_DEMO_TOKEN value from Render → Environment):") ?? "").trim(); if (!k) return; try { localStorage.setItem("fd:visits-key", k); } catch { /* ok */ } }
+  window.open(`/visits?key=${encodeURIComponent(k)}`, "_blank", "noopener");
+}
+
 export default function Desk() {
   return <ToastHost><DataProvider><Shell /></DataProvider></ToastHost>;
 }
@@ -80,6 +87,7 @@ function Shell() {
       { id: "a-sync", label: "Sync the Google Sheet now", group: "Actions", icon: "sync", run: () => askAgent({ rep: "neha", text: "Sync the Google Sheet now.", send: true }) },
       { id: "a-report", label: "Write the post-fair report", group: "Actions", icon: "chart", run: () => askAgent({ rep: "neha", text: "Give me the post-fair report.", send: true }) },
       { id: "a-rep", label: "Open the rep app", group: "Actions", icon: "phone", run: () => openRep() },
+      { id: "a-visitors", label: "Who opened the demo (visitors)", group: "Actions", icon: "chart", run: () => openVisitors() },
       { id: "a-theme", label: "Toggle dark mode", group: "Actions", icon: "moon", run: () => pickTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark") },
     ];
     if (d) {
@@ -119,6 +127,7 @@ function Shell() {
               <a href={href({ page: "settings", section: "integrations" })} className={`nav ${route.page === "settings" && route.section === "integrations" ? "on" : ""}`}><Icon name="plug" />Integrations</a>
               <a href={href({ page: "settings", section: "audit" })} className={`nav ${route.page === "settings" && route.section === "audit" ? "on" : ""}`}><Icon name="shield" />Audit log{d && (d.trust.invariants.phone.length + d.trust.invariants.merge.length + d.trust.invariants.send.length) ? <span className="n alert">!</span> : null}</a>
               <a href={href({ page: "settings", section: "team" })} className={`nav ${route.page === "settings" && route.section === "team" ? "on" : ""}`}><Icon name="people" />Team</a>
+              <a className="nav" href="/visits" onClick={(e) => { e.preventDefault(); openVisitors(); }} title="Who opened this demo (owner only, needs the key)"><Icon name="chart" />Visitors</a>
             </div>
           </div>
           <div className="side-foot">

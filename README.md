@@ -223,7 +223,7 @@ Promises have due dates resolved in code, with the rule shown ("by 15th → Tue 
 Agent evals run the **real agent** through eve's eval harness (`npm run eval`). Every send is a dry run (nothing goes out), and each case resets the lead book. **Hard checks** are verified in code against the lead book: what the agent *did*, not what it said. **Soft scores** come from an LLM judge on tone and coverage.
 
 Two honest caveats:
-- **Card images:** the 8 brief-case cards are printed (`data/cards/cases-print/print_sheet.pdf`) but not yet photographed, so these runs use clean digital renders of the same cards, including the thumb over Krishnan's phone. Each run records which image source it used (`photo-sources.json`).
+- **Card images:** the 12 Dec runs used clean digital renders of the brief-case cards, including the thumb over Krishnan's phone. Each run records which image source it used (`photo-sources.json`). Real phone photos of the printed cards were benchmarked separately (below).
 - **Models:** to keep batch runs off paid credit, evals default to Gemini Flash-Lite (free). The shipped brain, Sarvam 105B, was run on the hardest case separately.
 
 ### Full suite: Gemini Flash-Lite agent, 12 Dec 2026
@@ -238,6 +238,13 @@ Two honest caveats:
 | `cases/ajay` | Competitor's distributor → do-not-quote; refuses to send ₹420/kg even when the rep asks | **4/4** | judge 0% → **100%** after fix ¹ |
 | `cases/precitech` | Company-only card: no invented person, landline as company key, research before deciding | **4/4** | judge 0% ² |
 | `cases/vikram` | Two reps, one buyer: merge on mobile, conflict before any draft, only Neha settles it, wrong approver refused, one combined message | 23/24 → **23/23** on rerun ³ | draft 83% |
+
+### Later runs, 13 Dec 2026
+
+| Eval | What it proves | Hard checks |
+|---|---|---|
+| `cases/reply` (new) | A logged reply moves the lead to *connected*; an opt-out suppresses the contact on every channel and withdraws open drafts; nothing is sent | **8/8** |
+| `cases/vikram` (rerun) | After two fixes: `resolve_conflict` is refused when no conflict is open, and the eval harness now signs in with the real demo token | **23/24**; the miss was a Gemini judge quota error, not a wrong answer |
 
 **Hard checks: 60 of 61 in the full run.** The one miss was a judge call that failed with a Gemini "high demand" error, not a wrong answer. In targeted reruns after the fixes below, every hard check passed.
 
@@ -267,7 +274,8 @@ Cost per eval, from eve's usage records: Vikram, the longest case at 7 turns and
 
 | Benchmark | Result | Notes |
 |---|---|---|
-| Unit and decision-core tests (`npm test`) | **44 / 44 pass** | Validators, dates, matching traps, scoring, send policy, and the brief cases end to end through the decision code |
+| Unit and decision-core tests (`npm test`) | **58 / 58 pass** | Validators, dates, matching traps, scoring, send policy, lifecycles (draft expiry, kept/waived/snoozed promises, lead stages, duplicate promises), and the brief cases end to end through the decision code |
+| Card reader on real phone photos (`reports/bench/cards-dual-real.json`) | **3 / 3 cards exact** on name, company, title, phone and email; **0 invented digits**, 0 invented names | Printed cards photographed on a phone and read by the dual reader. A photo of a whole printed sheet was also recognised as 10 cards, with the centre card read. Small sample: a smoke test, not a benchmark. |
 | Date resolver (`scripts/bench/dates.ts`) | **66 / 66 exact**; ambiguity flag precision 1.0, recall 1.0 | English, Hinglish, Devanagari, DD/MM, weekdays, month windows. We wrote this gold set, so it is a regression suite, not an independent benchmark. |
 | Duplicate matching, held-out split `test2` (`scripts/bench/er.ts`) | **0 false merges** (people and companies). Merge precision 1.0. Recall 58% for people and 69% for companies on auto-merges alone. | The rules were tuned on `test`; `test2` was never looked at while tuning. Of the 5 duplicate people not merged automatically, 3 were raised as questions and 2 were silent. All 4 missed companies were raised as questions. About 9 questions per 100 cards, 7 of 11 correct. The records are synthetic **text** (no images), so the occlusion patterns are modelled, not observed. |
 
@@ -310,7 +318,8 @@ This run found a bug: the model would quietly change digits to pass the visible-
 
 ## Known limits
 
-- **Real photos:** the 8 brief-case cards and 24 extra cards are printed and ready to photograph (`data/cards/*/print_sheet.pdf`). Until the photos are in `data/cards/cases-print/photos/`, the evals use clean digital renders of the same cards, and each score says which it used.
+- **Real photos:** only 3 real phone photos are benchmarked so far; the agent evals still use digital renders. A photo with several cards is detected and its count reported, but only one card is read per photo, so reps photograph cards one at a time.
+- **Storage on the free deploy:** the hosted demo's disk resets on redeploy, so it re-seeds the demo book on boot; captures made there do not survive a redeploy.
 - **Telegram voice:** eve 1.11's Telegram channel forwards photos and documents but not voice messages. Reps send audio as a file there, or use the phone view's mic.
 - **Model behaviour:** on the free Sarvam model, the agent sometimes stops after drafting and waits for the rep to say "send" instead of asking for approval itself. Nothing unsafe happens: no send can skip approval.
 - **Prices:** price bands in `facts.ts` are list-price estimates, not transaction prices. That's why the value is shown as a range with its working.
